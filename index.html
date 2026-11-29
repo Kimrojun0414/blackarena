@@ -481,7 +481,7 @@
       <div style="font-size:56px;margin-bottom:12px;">🛠️</div>
       <div style="font-size:24px;font-weight:900;margin-bottom:8px;">서버 점검 및 업데이트 중</div>
       <div id="shutdownReasonText" style="font-size:14px;color:#cbd5e1;margin-bottom:20px;">점검 중입니다.</div>
-      <button onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:12px 22px;border-radius:12px;font-weight:900;font-size:13px;">
+      <button type="button" onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:12px 22px;border-radius:12px;font-weight:900;font-size:13px;">
         🔑 개발자 로그인
       </button>
     </div>
@@ -494,12 +494,12 @@
       <span id="syncStatusBadge" class="sync-badge sync-local">연결 확인 중...</span>
     </div>
     <div class="topbar-actions">
-      <button id="bgmToggleBtn" class="top-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
-      <button class="top-btn" onclick="openVaultModal()">🏦 중앙 금고</button>
-      <button class="top-btn" onclick="openNoticeModal()">📢 공지함</button>
-      <button class="top-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
-      <button class="top-btn" onclick="openDevLoginModal()">🛠️ 개발자 콘솔</button>
-      <button id="logoutBtn" class="top-btn" style="display:none;background:#dc2626;" onclick="logout()">로그아웃</button>
+      <button id="bgmToggleBtn" type="button" class="top-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
+      <button type="button" class="top-btn" onclick="openVaultModal()">🏦 중앙 금고</button>
+      <button type="button" class="top-btn" onclick="openNoticeModal()">📢 공지함</button>
+      <button type="button" class="top-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
+      <button type="button" class="top-btn" onclick="openDevLoginModal()">🛠️ 개발자 콘솔</button>
+      <button id="logoutBtn" type="button" class="top-btn" style="display:none;background:#dc2626;" onclick="logout()">로그아웃</button>
     </div>
   </header>
 
@@ -509,7 +509,7 @@
       <span id="globalNoticeAuthorBadge" class="notice-badge">공지</span>
       <span id="globalNoticeText" style="font-weight:800;">환영합니다!</span>
     </div>
-    <button onclick="openNoticeModal()" style="background:rgba(255,255,255,0.2);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:800;">
+    <button type="button" onclick="openNoticeModal()" style="background:rgba(255,255,255,0.2);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:800;">
       전체 공지 보기
     </button>
   </div>
@@ -522,7 +522,7 @@
         <div style="font-size:13px;color:#64748b;margin-top:4px;">본인 번호와 이름을 클릭해 로그인하세요. (초기 비밀번호: <b>000000</b>)</div>
       </div>
       <div style="font-size:12px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:8px 14px;border-radius:12px;">
-        총 25명 계정 · 전체 기기 실시간 동기화 (v29)
+        총 25명 계정 · 전체 기기 실시간 동기화 (v31)
       </div>
     </div>
     <div id="rosterGrid" class="roster-grid"></div>
@@ -547,17 +547,17 @@
       </div>
 
       <nav class="nav-grad-list">
-        <button class="nav-grad-btn active" data-tab="gacha" onclick="switchTab('gacha')">✨ 카드 뽑기</button>
-        <button class="nav-grad-btn" data-tab="deck" onclick="switchTab('deck')">📚 나의 카드덱</button>
-        <button class="nav-grad-btn" data-tab="upgrade" onclick="switchTab('upgrade')">⚒️ 카드 강화</button>
-        <button class="nav-grad-btn" data-tab="shop" onclick="switchTab('shop')">🧪 행운 포션 상점</button>
-        <button class="nav-grad-btn" data-tab="titles" onclick="switchTab('titles')">👑 명예 칭호샵 (10종)</button>
-        <button class="nav-grad-btn" data-tab="attend" onclick="switchTab('attend')">📅 출석체크</button>
-        <button class="nav-grad-btn" data-tab="battle" onclick="switchTab('battle')">⚔️ 1vs1 / 팀 배틀</button>
-        <button class="nav-grad-btn" data-tab="minigame" onclick="switchTab('minigame')">🎮 미니게임 아케이드</button>
-        <button class="nav-grad-btn" data-tab="mvp" onclick="switchTab('mvp')">🏆 MVP 투표하기</button>
-        <button class="nav-grad-btn" data-tab="quiz" onclick="switchTab('quiz')">🧠 우리반 퀴즈</button>
-        <button class="nav-grad-btn" data-tab="voice" onclick="switchTab('voice')">💌 마음의 소리</button>
+        <button type="button" class="nav-grad-btn active" data-tab="gacha" onclick="switchTab('gacha')">✨ 카드 뽑기</button>
+        <button type="button" class="nav-grad-btn" data-tab="deck" onclick="switchTab('deck')">📚 나의 카드덱</button>
+        <button type="button" class="nav-grad-btn" data-tab="upgrade" onclick="switchTab('upgrade')">⚒️ 카드 강화</button>
+        <button type="button" class="nav-grad-btn" data-tab="shop" onclick="switchTab('shop')">🧪 행운 포션 상점</button>
+        <button type="button" class="nav-grad-btn" data-tab="titles" onclick="switchTab('titles')">👑 명예 칭호샵 (10종)</button>
+        <button type="button" class="nav-grad-btn" data-tab="attend" onclick="switchTab('attend')">📅 출석체크</button>
+        <button type="button" class="nav-grad-btn" data-tab="battle" onclick="switchTab('battle')">⚔️ 1vs1 / 팀 배틀</button>
+        <button type="button" class="nav-grad-btn" data-tab="minigame" onclick="switchTab('minigame')">🎮 미니게임 아케이드</button>
+        <button type="button" class="nav-grad-btn" data-tab="mvp" onclick="switchTab('mvp')">🏆 MVP 투표하기</button>
+        <button type="button" class="nav-grad-btn" data-tab="quiz" onclick="switchTab('quiz')">🧠 우리반 퀴즈</button>
+        <button type="button" class="nav-grad-btn" data-tab="voice" onclick="switchTab('voice')">💌 마음의 소리</button>
       </nav>
     </aside>
 
@@ -593,7 +593,7 @@
             </div>
           </div>
 
-          <button onclick="drawCard()" style="margin-top:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:18px;font-weight:900;padding:15px 36px;border-radius:16px;box-shadow:0 8px 20px rgba(22,163,74,0.35);">
+          <button type="button" onclick="drawCard()" style="margin-top:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:18px;font-weight:900;padding:15px 36px;border-radius:16px;box-shadow:0 8px 20px rgba(22,163,74,0.35);">
             ✨ 5,000 블랙칩으로 카드 뽑기
           </button>
         </div>
@@ -655,7 +655,7 @@
           <div style="font-size:48px;margin-bottom:8px;">🗓️</div>
           <div id="attendStatusText" style="font-size:18px;font-weight:900;color:#0f766e;margin-bottom:6px;">오늘 출석체크 가능!</div>
           <div id="attendClockText" style="font-size:13px;color:#475569;margin-bottom:16px;"></div>
-          <button id="attendBtn" onclick="doAttendance()" style="background:#0d9488;color:#fff;font-size:16px;font-weight:900;padding:14px 32px;border-radius:14px;">
+          <button id="attendBtn" type="button" onclick="doAttendance()" style="background:#0d9488;color:#fff;font-size:16px;font-weight:900;padding:14px 32px;border-radius:14px;">
             ✅ 출석체크하고 5,000 블랙칩 받기
           </button>
         </div>
@@ -715,16 +715,16 @@
         <div class="panel-title">🎮 우리반 미니게임 아케이드</div>
         <div class="panel-sub">오목, 체스, 업다운 숫자 맞추기, 반응속도 챌린지를 즐겨보세요!</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-          <button onclick="showBoardGame('gomoku')" style="background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">⚫⚪ 오목 (11x11)</button>
-          <button onclick="showBoardGame('chess')" style="background:#475569;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">♟️ 미니 체스</button>
-          <button onclick="showBoardGame('updown')" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">🔢 업다운 숫자게임</button>
-          <button onclick="showBoardGame('reflex')" style="background:#db2777;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">⚡ 반사신경 테스트</button>
+          <button type="button" onclick="showBoardGame('gomoku')" style="background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">⚫⚪ 오목 (11x11)</button>
+          <button type="button" onclick="showBoardGame('chess')" style="background:#475569;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">♟️ 미니 체스</button>
+          <button type="button" onclick="showBoardGame('updown')" style="background:#2563eb;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">🔢 업다운 숫자게임</button>
+          <button type="button" onclick="showBoardGame('reflex')" style="background:#db2777;color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;">⚡ 반사신경 테스트</button>
         </div>
 
         <div id="gomokuWrap" style="text-align:center;">
           <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:6px;">
             <span id="gomokuTurnText" style="font-weight:900;">현재 차례: 흑돌 (선공)</span>
-            <button onclick="initGomoku()" style="background:#e2e8f0;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;">새 판 시작</button>
+            <button type="button" onclick="initGomoku()" style="background:#e2e8f0;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;">새 판 시작</button>
           </div>
           <div id="gomokuBoard" class="gomoku-board"></div>
         </div>
@@ -732,7 +732,7 @@
         <div id="chessWrap" style="display:none;text-align:center;">
           <div style="display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:6px;">
             <span id="chessTurnText" style="font-weight:900;">현재 차례: 백(♙)</span>
-            <button onclick="initChess()" style="background:#e2e8f0;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;">체스판 초기화</button>
+            <button type="button" onclick="initChess()" style="background:#e2e8f0;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:800;">체스판 초기화</button>
           </div>
           <div id="chessBoard" class="chess-board"></div>
         </div>
@@ -742,8 +742,8 @@
           <div id="updownHint" style="font-size:14px;color:#2563eb;font-weight:800;margin-bottom:12px;">시도 횟수: 0회 · 1~100 사이 숫자를 입력하세요</div>
           <div style="display:flex;gap:8px;justify-content:center;max-width:300px;margin:0 auto;">
             <input id="updownInput" type="number" min="1" max="100" placeholder="1~100" style="width:120px;text-align:center;" />
-            <button onclick="guessUpDown()" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;">도전</button>
-            <button onclick="initUpDown()" style="background:#e2e8f0;padding:10px 12px;border-radius:10px;font-weight:800;">리셋</button>
+            <button type="button" onclick="guessUpDown()" style="background:#2563eb;color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;">도전</button>
+            <button type="button" onclick="initUpDown()" style="background:#e2e8f0;padding:10px 12px;border-radius:10px;font-weight:800;">리셋</button>
           </div>
         </div>
 
@@ -782,7 +782,7 @@
         <div class="panel-title">💌 마음의 소리 (개발자 4번 김로준에게 전달)</div>
         <div class="panel-sub">게임 개선 아이디어, 버그 제보, 건의사항을 남기면 개발자(4. 김로준)에게 실시간 전달됩니다.</div>
         <textarea id="voiceInput" rows="4" style="width:100%;margin-bottom:10px;" placeholder="피드백이나 건의사항을 적어주세요..."></textarea>
-        <button onclick="sendMindVoice()" style="background:#0891b2;color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;">
+        <button type="button" onclick="sendMindVoice()" style="background:#0891b2;color:#fff;padding:12px 24px;border-radius:12px;font-weight:900;">
           📨 4. 김로준 개발자에게 보내기
         </button>
         <div id="myVoiceSentList" style="margin-top:18px;font-size:13px;"></div>
@@ -798,7 +798,7 @@
           <div class="panel-title">👩‍🏫 선생님(0. 지현쌤) 관리자 콘솔</div>
           <div class="panel-sub" style="margin-bottom:0;">학생 비밀번호 관리 · 블랙칩 지급/차감 · 공지 올리기(0. 지현쌤에 공지) · 퀴즈 출제 · MVP 정산</div>
         </div>
-        <button onclick="exitAdminPanel()" style="background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;">화면으로 돌아가기</button>
+        <button type="button" onclick="exitAdminPanel()" style="background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;">화면으로 돌아가기</button>
       </div>
     </div>
 
@@ -806,7 +806,7 @@
       <div class="panel-card">
         <div class="panel-title">📢 공지 올리기 (0. 지현쌤에 공지)</div>
         <textarea id="teacherNoticeInput" rows="3" style="width:100%;margin-bottom:10px;" placeholder="선생님 공지 내용을 입력하세요..."></textarea>
-        <button onclick="publishNotice('0. 지현쌤에 공지')" style="width:100%;background:#4f46e5;color:#fff;padding:11px;border-radius:12px;font-weight:800;">선생님 공지 등록</button>
+        <button type="button" onclick="publishNotice('0. 지현쌤에 공지')" style="width:100%;background:#4f46e5;color:#fff;padding:11px;border-radius:12px;font-weight:800;">선생님 공지 등록</button>
       </div>
 
       <div class="panel-card">
@@ -815,8 +815,8 @@
           <select id="teacherTargetSelect"></select>
           <input id="teacherChipAmount" type="number" value="5000" />
           <div style="display:flex;gap:8px;">
-            <button onclick="teacherAdjustChips(1)" style="flex:1;background:#16a34a;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➕ 지급</button>
-            <button onclick="teacherAdjustChips(-1)" style="flex:1;background:#dc2626;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➖ 차감</button>
+            <button type="button" onclick="teacherAdjustChips(1)" style="flex:1;background:#16a34a;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➕ 지급</button>
+            <button type="button" onclick="teacherAdjustChips(-1)" style="flex:1;background:#dc2626;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➖ 차감</button>
           </div>
         </div>
       </div>
@@ -825,7 +825,7 @@
         <div class="panel-title">🧠 퀴즈 만들기 (+5,000 블랙칩)</div>
         <input id="quizQInputTeacher" type="text" placeholder="퀴즈 문제 입력" style="width:100%;margin-bottom:8px;" />
         <input id="quizAInputTeacher" type="text" placeholder="정답 입력" style="width:100%;margin-bottom:8px;" />
-        <button onclick="createQuizFromAdmin('0. 지현쌤')" style="width:100%;background:#0284c7;color:#fff;padding:10px;border-radius:10px;font-weight:800;">퀴즈 등록하기</button>
+        <button type="button" onclick="createQuizFromAdmin('0. 지현쌤')" style="width:100%;background:#0284c7;color:#fff;padding:10px;border-radius:10px;font-weight:800;">퀴즈 등록하기</button>
       </div>
     </div>
 
@@ -834,7 +834,7 @@
         <div class="panel-title" style="margin-bottom:2px;">🏆 MVP 주간 정산 실행</div>
         <div class="panel-sub" style="margin-bottom:0;">현재 최다 득표 학생에게 <b>+25,000 블랙칩</b>을 지급하고 이번 주 투표를 마감/초기화합니다.</div>
       </div>
-      <button onclick="settleWeeklyMvp()" style="background:#d97706;color:#fff;padding:12px 20px;border-radius:12px;font-weight:900;">🏆 MVP 주간 정산 (+25,000칩)</button>
+      <button type="button" onclick="settleWeeklyMvp()" style="background:#d97706;color:#fff;padding:12px 20px;border-radius:12px;font-weight:900;">🏆 MVP 주간 정산 (+25,000칩)</button>
     </div>
 
     <div class="panel-card">
@@ -867,7 +867,7 @@
           <div class="panel-title" style="color:#fde047;">🛠️ 개발자(4. 김로준) 마스터 콘솔</div>
           <div class="panel-sub" style="color:#cbd5e1;margin-bottom:0;">공지 올리기 · 감사로그 · 서버 셧다운 · 전체 돈/카드 관리 · 퀴즈 만들기 · 마음의소리 확인</div>
         </div>
-        <button onclick="exitAdminPanel()" style="background:#fff;color:#0f172a;padding:10px 18px;border-radius:12px;font-weight:900;">나가기</button>
+        <button type="button" onclick="exitAdminPanel()" style="background:#fff;color:#0f172a;padding:10px 18px;border-radius:12px;font-weight:900;">나가기</button>
       </div>
     </div>
 
@@ -875,14 +875,14 @@
       <div class="panel-card">
         <div class="panel-title">📢 공지 올리기 (4. 김로준 (개발자)의 공지)</div>
         <textarea id="devNoticeInput" rows="3" style="width:100%;margin-bottom:10px;" placeholder="개발자 공지 내용을 입력하세요..."></textarea>
-        <button onclick="publishNotice('4. 김로준 (개발자)의 공지')" style="width:100%;background:#7c3aed;color:#fff;padding:11px;border-radius:12px;font-weight:800;">개발자 공지 등록</button>
+        <button type="button" onclick="publishNotice('4. 김로준 (개발자)의 공지')" style="width:100%;background:#7c3aed;color:#fff;padding:11px;border-radius:12px;font-weight:800;">개발자 공지 등록</button>
       </div>
 
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.9 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
-        <button id="toggleShutdownBtn" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v3.1 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <button id="toggleShutdownBtn" type="button" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
       </div>
@@ -891,7 +891,7 @@
         <div class="panel-title">🧠 퀴즈 만들기 (+5,000 블랙칩)</div>
         <input id="quizQInputDev" type="text" placeholder="퀴즈 문제 입력" style="width:100%;margin-bottom:8px;" />
         <input id="quizAInputDev" type="text" placeholder="정답 입력" style="width:100%;margin-bottom:8px;" />
-        <button onclick="createQuizFromAdmin('4. 김로준 (개발자)')" style="width:100%;background:#4f46e5;color:#fff;padding:10px;border-radius:10px;font-weight:800;">개발자 퀴즈 등록</button>
+        <button type="button" onclick="createQuizFromAdmin('4. 김로준 (개발자)')" style="width:100%;background:#4f46e5;color:#fff;padding:10px;border-radius:10px;font-weight:800;">개발자 퀴즈 등록</button>
       </div>
     </div>
 
@@ -900,10 +900,10 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px;">
         <select id="devTargetSelect"></select>
         <input id="devChipAmount" type="number" value="10000" placeholder="블랙칩 금액" />
-        <button onclick="devAdjustChips(1)" style="background:#16a34a;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➕ 블랙칩 지급</button>
-        <button onclick="devAdjustChips(-1)" style="background:#dc2626;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➖ 블랙칩 차감</button>
+        <button type="button" onclick="devAdjustChips(1)" style="background:#16a34a;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➕ 블랙칩 지급</button>
+        <button type="button" onclick="devAdjustChips(-1)" style="background:#dc2626;color:#fff;padding:10px;border-radius:10px;font-weight:800;">➖ 블랙칩 차감</button>
         <select id="devCardSelect"></select>
-        <button onclick="devGrantCard()" style="background:#7c3aed;color:#fff;padding:10px;border-radius:10px;font-weight:800;">🎴 선택한 카드 지급 (+1장)</button>
+        <button type="button" onclick="devGrantCard()" style="background:#7c3aed;color:#fff;padding:10px;border-radius:10px;font-weight:800;">🎴 선택한 카드 지급 (+1장)</button>
       </div>
     </div>
 
@@ -925,8 +925,8 @@
       <p style="font-size:13px;color:#64748b;margin-bottom:14px;">비밀번호를 입력하세요 (초기 비밀번호: 000000)</p>
       <input id="loginPwInput" type="password" maxlength="20" style="width:100%;text-align:center;font-size:18px;letter-spacing:3px;margin-bottom:14px;" placeholder="••••••" />
       <div style="display:flex;gap:8px;">
-        <button onclick="closeModal('loginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
-        <button onclick="submitStudentLogin()" style="flex:1;background:#4f46e5;color:#fff;padding:12px;border-radius:12px;font-weight:800;">접속하기</button>
+        <button type="button" onclick="closeModal('loginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
+        <button type="button" onclick="submitStudentLogin()" style="flex:1;background:#4f46e5;color:#fff;padding:12px;border-radius:12px;font-weight:800;">접속하기</button>
       </div>
     </div>
   </div>
@@ -938,8 +938,8 @@
       <p style="font-size:13px;color:#64748b;margin-bottom:14px;">선생님 관리자 비밀번호를 입력하세요.</p>
       <input id="teacherPwInput" type="password" style="width:100%;text-align:center;font-size:16px;letter-spacing:2px;margin-bottom:14px;" placeholder="비밀번호 입력" />
       <div style="display:flex;gap:8px;">
-        <button onclick="closeModal('teacherLoginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
-        <button onclick="submitTeacherLogin()" style="flex:1;background:#4f46e5;color:#fff;padding:12px;border-radius:12px;font-weight:800;">관리자 접속</button>
+        <button type="button" onclick="closeModal('teacherLoginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
+        <button type="button" onclick="submitTeacherLogin()" style="flex:1;background:#4f46e5;color:#fff;padding:12px;border-radius:12px;font-weight:800;">관리자 접속</button>
       </div>
     </div>
   </div>
@@ -951,8 +951,8 @@
       <p style="font-size:13px;color:#64748b;margin-bottom:14px;">개발자 비밀번호를 입력하세요.</p>
       <input id="devPwInput" type="password" style="width:100%;text-align:center;font-size:16px;letter-spacing:2px;margin-bottom:14px;" placeholder="비밀번호 입력" />
       <div style="display:flex;gap:8px;">
-        <button onclick="closeModal('devLoginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
-        <button onclick="submitDevLogin()" style="flex:1;background:#7c3aed;color:#fff;padding:12px;border-radius:12px;font-weight:800;">개발자 접속</button>
+        <button type="button" onclick="closeModal('devLoginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
+        <button type="button" onclick="submitDevLogin()" style="flex:1;background:#7c3aed;color:#fff;padding:12px;border-radius:12px;font-weight:800;">개발자 접속</button>
       </div>
     </div>
   </div>
@@ -962,12 +962,12 @@
     <div class="modal-box" style="max-width:440px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div style="font-size:20px;font-weight:900;">🏦 0. 우리반 중앙 금고</div>
-        <button onclick="closeModal('vaultModal')" style="background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:800;">✕</button>
+        <button type="button" onclick="closeModal('vaultModal')" style="background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:800;">✕</button>
       </div>
       <div id="vaultLockView" style="text-align:center;padding:12px 0;">
         <p style="font-size:13px;color:#64748b;margin-bottom:12px;">카드 뽑기와 행운 상점에서 사용한 블랙칩이 보관됩니다.<br>금고 비밀번호를 입력하세요.</p>
         <input id="vaultPwInput" type="password" style="width:100%;text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:12px;" placeholder="••••••" />
-        <button onclick="unlockVault()" style="width:100%;background:#0f172a;color:#fbbf24;padding:12px;border-radius:12px;font-weight:900;">🔓 금고 열기</button>
+        <button type="button" onclick="unlockVault()" style="width:100%;background:#0f172a;color:#fbbf24;padding:12px;border-radius:12px;font-weight:900;">🔓 금고 열기</button>
       </div>
       <div id="vaultOpenView" style="display:none;">
         <div style="background:#0f172a;color:#fbbf24;border-radius:16px;padding:20px;text-align:center;margin-bottom:14px;">
@@ -985,7 +985,7 @@
     <div class="modal-box" style="max-width:460px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <div style="font-size:18px;font-weight:900;">📢 공지사항 게시판 (분류별)</div>
-        <button onclick="closeModal('noticeModal')" style="background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:800;">✕</button>
+        <button type="button" onclick="closeModal('noticeModal')" style="background:#f1f5f9;padding:6px 10px;border-radius:8px;font-weight:800;">✕</button>
       </div>
       <div id="noticeHistoryList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;"></div>
     </div>
@@ -1010,8 +1010,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v29_fb';
-    const DB_PATH = 'class1_blackchip_arena_v29_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v31_fb';
+    const DB_PATH = 'class1_blackchip_arena_v31_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1177,6 +1177,18 @@
       return diff >= 0 ? Math.floor(diff / 86400000) : 0;
     }
 
+    function parseShutdownFlag(rawSd) {
+      if (!rawSd || typeof rawSd !== 'object') {
+        return { active: false, reason: '' };
+      }
+      const v = rawSd.active;
+      const isTrue = (v === true || v === 1 || v === 'true' || v === '1');
+      return {
+        active: isTrue,
+        reason: isTrue ? (String(rawSd.reason || '').trim() || '업데이트 및 서버 점검 중입니다.') : ''
+      };
+    }
+
     function createInitialState() {
       const students = {};
       STUDENT_ROSTER.forEach(s => {
@@ -1201,15 +1213,15 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-30', category: '4. 김로준 (개발자)의 공지', text: 'v29 전 기기 실시간 통합 로그 및 계정 동기화 패치 완료!' }
+          { time: '2026-11-30', category: '4. 김로준 (개발자)의 공지', text: 'v31 셧다운 동기화 분리 및 해제 개선 완료!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v29 초기화 완료'],
-        serverShutdown: { active: false, reason: '점검 중입니다.' }
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v31 초기화 완료'],
+        serverShutdown: { active: false, reason: '' }
       };
     }
 
@@ -1254,7 +1266,7 @@
       base.quizzes = Array.isArray(raw.quizzes) ? raw.quizzes : base.quizzes;
       const parsedAudit = normalizeLogs(raw.auditLogs);
       base.auditLogs = parsedAudit.length ? parsedAudit : base.auditLogs;
-      base.serverShutdown = Object.assign({ active: false, reason: '점검 중입니다.' }, raw.serverShutdown || {});
+      base.serverShutdown = parseShutdownFlag(raw.serverShutdown);
       return base;
     }
 
@@ -1269,14 +1281,17 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v28_fb')
-      || localStorage.getItem('class1_blackchip_arena_v27_fb');
+      || localStorage.getItem('class1_blackchip_arena_v30_fb')
+      || localStorage.getItem('class1_blackchip_arena_v29_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
+    state.serverShutdown = { active: false, reason: '' };
+
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
     let fbRef = null;
     let remoteSyncedOnce = false;
+    let manualShutdownOverrideUntil = 0;
 
     function initFirebaseSync() {
       const badge = document.getElementById('syncStatusBadge');
@@ -1290,7 +1305,11 @@
           const val = snap.val();
           if (val) {
             remoteSyncedOnce = true;
+            const prevSd = Object.assign({}, state.serverShutdown);
             state = normalizeState(val);
+            if (Date.now() < manualShutdownOverrideUntil) {
+              state.serverShutdown = prevSd;
+            }
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
             badge.textContent = '🟢 전 기기 실시간 동기화 중';
@@ -1298,8 +1317,9 @@
           } else if (!remoteSyncedOnce) {
             remoteSyncedOnce = true;
             const initialPayload = Object.assign({}, state, {
-              auditLogs: { init_0: '[시스템] 우리반 블랙칩 카드 아레나 v29 시작' },
-              vaultLogs: {}
+              auditLogs: { init_0: '[시스템] 우리반 블랙칩 카드 아레나 v31 시작' },
+              vaultLogs: {},
+              serverShutdown: { active: false, reason: '' }
             });
             fbRef.set(initialPayload).catch(() => {});
           }
@@ -1328,8 +1348,7 @@
         notices: state.notices,
         mvpVotes: state.mvpVotes,
         mindVoices: state.mindVoices,
-        quizzes: state.quizzes,
-        serverShutdown: state.serverShutdown
+        quizzes: state.quizzes
       }).catch(() => {});
     }
 
@@ -1503,8 +1522,8 @@
         document.getElementById('studentDashboard').style.display = 'grid';
       } else {
         document.getElementById('loginScreen').style.display = 'block';
-        renderRoster();
       }
+      renderAll();
     }
 
     function publishNotice(categoryLabel) {
@@ -1601,15 +1620,47 @@
     }
 
     function toggleServerShutdown() {
-      const nextActive = !state.serverShutdown.active;
-      const reasonInput = document.getElementById('shutdownReasonInput').value.trim();
+      const currentActive = Boolean(state.serverShutdown && state.serverShutdown.active === true);
+      const nextActive = !currentActive;
+      const reasonInput = document.getElementById('shutdownReasonInput');
+      const reasonText = nextActive
+        ? ((reasonInput ? reasonInput.value : '').trim() || '업데이트 및 서버 점검 중입니다.')
+        : '';
+
+      manualShutdownOverrideUntil = Date.now() + 2500;
       state.serverShutdown = {
         active: nextActive,
-        reason: reasonInput || '업데이트 및 서버 점검 중입니다.'
+        reason: reasonText
       };
-      addAuditLog(nextActive ? `서버 셧다운 활성화 (${state.serverShutdown.reason})` : '서버 셧다운 해제');
-      saveState();
-      showToast(nextActive ? '🛑 서버가 셧다운되었습니다.' : '🟢 서버가 다시 열렸습니다.');
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+      const sdOverlay = document.getElementById('shutdownOverlay');
+      if (sdOverlay) {
+        if (nextActive) {
+          sdOverlay.classList.add('open');
+          document.getElementById('shutdownReasonText').textContent = reasonText;
+        } else {
+          sdOverlay.classList.remove('open');
+        }
+      }
+
+      if (nextActive) {
+        document.getElementById('devPanel').style.display = 'none';
+        document.getElementById('teacherPanel').style.display = 'none';
+        document.getElementById('studentDashboard').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+      }
+
+      if (fbRef) {
+        fbRef.child('serverShutdown').set({
+          active: nextActive,
+          reason: reasonText
+        }).catch(() => {});
+      }
+
+      addAuditLog(nextActive ? `서버 셧다운 활성화 (${reasonText})` : '서버 셧다운 해제');
+      renderAll();
+      showToast(nextActive ? '🛑 서버가 셧다운되었습니다.' : '🟢 서버 셧다운이 해제되었습니다.');
     }
 
     function openVaultModal() {
@@ -2230,17 +2281,19 @@
     function renderAll() {
       const devVisible = document.getElementById('devPanel') && document.getElementById('devPanel').style.display === 'block';
       const sdOverlay = document.getElementById('shutdownOverlay');
-      if (state.serverShutdown && state.serverShutdown.active && !devVisible) {
+      const isShutdownActive = Boolean(state.serverShutdown && state.serverShutdown.active === true);
+
+      if (isShutdownActive && !devVisible) {
         sdOverlay.classList.add('open');
-        document.getElementById('shutdownReasonText').textContent = state.serverShutdown.reason;
+        document.getElementById('shutdownReasonText').textContent = state.serverShutdown.reason || '점검 중입니다.';
       } else {
         sdOverlay.classList.remove('open');
       }
 
       const shBtn = document.getElementById('toggleShutdownBtn');
       if (shBtn) {
-        shBtn.textContent = state.serverShutdown.active ? '🟢 서버 셧다운 해제 (재오픈)' : '🛑 서버 셧다운 켜기';
-        shBtn.style.background = state.serverShutdown.active ? '#16a34a' : '#dc2626';
+        shBtn.textContent = isShutdownActive ? '🟢 서버 셧다운 해제 (재오픈)' : '🛑 서버 셧다운 켜기';
+        shBtn.style.background = isShutdownActive ? '#16a34a' : '#dc2626';
       }
 
       if (state.notices.length > 0) {
@@ -2282,11 +2335,11 @@
               <td style="padding:10px;">
                 <div style="display:flex;gap:6px;align-items:center;">
                   <input id="teacherPwSet_${s.num}" type="text" placeholder="새 비번" style="width:105px;padding:6px 8px;font-size:12px;" />
-                  <button onclick="teacherSetStudentPw(${s.num})" style="background:#4f46e5;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;">저장</button>
+                  <button type="button" onclick="teacherSetStudentPw(${s.num})" style="background:#4f46e5;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;">저장</button>
                 </div>
               </td>
               <td style="padding:10px;">
-                <button onclick="resetStudentPw(${s.num})" style="background:#f1f5f9;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:700;">000000</button>
+                <button type="button" onclick="resetStudentPw(${s.num})" style="background:#f1f5f9;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:700;">000000</button>
               </td>
             </tr>
           `;
@@ -2389,7 +2442,7 @@
                 <div style="font-weight:900;font-size:15px;margin-top:4px;">${c.name} (${c.star}성)</div>
                 <div style="font-size:12px;color:#64748b;margin:4px 0;">보유: <b>${st.cards[c.id]}장</b> → ${c.star + 1}성 도전</div>
                 <div style="font-size:12px;color:#d97706;font-weight:800;margin-bottom:10px;">성공 확률: ${effRate}%</div>
-                <button onclick="upgradeCard('${c.id}')" style="width:100%;background:#f59e0b;color:#111;font-weight:900;padding:10px;border-radius:10px;">⚒️ 2장 합성 강화</button>
+                <button type="button" onclick="upgradeCard('${c.id}')" style="width:100%;background:#f59e0b;color:#111;font-weight:900;padding:10px;border-radius:10px;">⚒️ 2장 합성 강화</button>
               </div>
             `;
           }).join('');
@@ -2400,7 +2453,7 @@
           <div style="font-size:16px;font-weight:900;">${item.name}</div>
           <div style="font-size:12px;color:#64748b;margin:4px 0;">${item.desc}</div>
           <div style="font-size:15px;font-weight:900;color:#7c3aed;margin-top:6px;">${item.price.toLocaleString()} 블랙칩</div>
-          <button class="shop-buy-btn" onclick="buyShopItem('${item.id}')">구매</button>
+          <button type="button" class="shop-buy-btn" onclick="buyShopItem('${item.id}')">구매</button>
         </div>
       `).join('');
 
@@ -2435,7 +2488,7 @@
               <div style="font-size:15px;font-weight:900;">${s.name}</div>
               <div style="font-size:12px;color:#d97706;font-weight:800;margin-top:2px;">현재 득표: ${vCnt}표</div>
             </div>
-            <button ${disabled ? 'disabled' : ''} onclick="castMvpVote(${s.num})"
+            <button type="button" ${disabled ? 'disabled' : ''} onclick="castMvpVote(${s.num})"
               style="width:100%;padding:8px;border-radius:10px;font-size:12px;font-weight:800;background:${disabled ? '#e2e8f0' : '#f97316'};color:${disabled ? '#64748b' : '#fff'};">
               ${isSelf ? '본인 투표 불가' : alreadyVotedToday ? '오늘 투표 완료' : '투표하기'}
             </button>
@@ -2461,7 +2514,7 @@
                   ? `<div style="color:#15803d;font-weight:900;font-size:13px;">✅ 정답 완료! (+5,000 블랙칩 획득함)</div>`
                   : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
                        <input id="quizAns_${q.id}" type="text" placeholder="정답을 입력하세요" style="flex:1;min-width:180px;" />
-                       <button onclick="submitQuizAnswer('${q.id}')" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;">정답 제출</button>
+                       <button type="button" onclick="submitQuizAnswer('${q.id}')" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;">정답 제출</button>
                      </div>`
                 }
               </div>
