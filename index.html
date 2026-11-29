@@ -410,7 +410,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.65);
-      z-index: 60;
+      z-index: 120;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -448,7 +448,7 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 800;
-      z-index: 100;
+      z-index: 150;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
     }
   </style>
@@ -460,8 +460,8 @@
       <div style="font-size:56px;margin-bottom:12px;">🛠️</div>
       <div style="font-size:24px;font-weight:900;margin-bottom:8px;">서버 점검 및 업데이트 중</div>
       <div id="shutdownReasonText" style="font-size:14px;color:#cbd5e1;margin-bottom:20px;">점검 중입니다.</div>
-      <button onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;font-size:12px;">
-        개발자 로그인
+      <button onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:12px 22px;border-radius:12px;font-weight:900;font-size:13px;">
+        🔑 개발자 로그인
       </button>
     </div>
   </div>
@@ -978,8 +978,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v23_fb';
-    const DB_PATH = 'class1_blackchip_arena_v23_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v24_fb';
+    const DB_PATH = 'class1_blackchip_arena_v24_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1001,7 +1001,6 @@
       4: '개발자 | Developer'
     };
 
-    // 지정 칭호 10종
     const TITLE_SHOP_ITEMS = [
       { id: 't_01', name: '천상 꿰뚫림은 창', price: 550000, icon: '🔱', desc: '하늘의 경계를 꿰뚫는 날카로운 의지의 칭호' },
       { id: 't_02', name: '그림자 군단장', price: 850000, icon: '🌑', desc: '어둠 속에서 군단을 이끄는 지휘관의 칭호' },
@@ -1169,14 +1168,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '신규 칭호 10종과 선생님 비밀번호 관리 기능이 적용되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵, 배틀 매칭, 셧다운 중 개발자 로그인이 정상화되었습니다!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.3 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.4 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1218,8 +1217,8 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v22_fb')
-      || localStorage.getItem('class1_blackchip_arena_v21_fb');
+      || localStorage.getItem('class1_blackchip_arena_v23_fb')
+      || localStorage.getItem('class1_blackchip_arena_v22_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
@@ -1404,10 +1403,12 @@
         return;
       }
       closeModal('devLoginModal');
+      document.getElementById('shutdownOverlay').classList.remove('open');
       hideAllMainScreens();
       document.getElementById('devPanel').style.display = 'block';
       addAuditLog('개발자(4. 김로준) 권한 콘솔 접속');
-      saveState();
+      renderAll();
+      if (fbRef) fbRef.set(state).catch(() => {});
     }
 
     function hideAllMainScreens() {
@@ -1687,6 +1688,10 @@
     }
 
     function buyOrEquipTitle(titleId) {
+      if (currentStudentNum === null) {
+        showToast('❌ 먼저 계정에 로그인하세요.');
+        return;
+      }
       const st = state.students[currentStudentNum];
       const item = TITLE_SHOP_ITEMS.find(t => t.id === titleId);
       if (!item) return;
@@ -1733,15 +1738,22 @@
     }
 
     function startBattle(mode) {
+      if (currentStudentNum === null) {
+        showToast('❌ 먼저 계정에 로그인하세요.');
+        return;
+      }
       const st = state.students[currentStudentNum];
       syncBattleDay(st);
-      if (st.battleCountToday >= 8) { showToast('⛔ 오늘 배틀 가능 횟수(8회)를 모두 사용했습니다!'); return; }
-      st.battleCountToday += 1;
+      if ((st.battleCountToday || 0) >= 8) {
+        showToast('⛔ 오늘 배틀 가능 횟수(8회)를 모두 사용했습니다!');
+        return;
+      }
+      st.battleCountToday = (st.battleCountToday || 0) + 1;
 
       const myCard = ALL_CARDS.find(c => c.id === st.repCardId) || ALL_CARDS[0];
       const others = STUDENT_ROSTER.filter(s => s.num !== st.num);
       const oppStudent = others[Math.floor(Math.random() * others.length)];
-      const oppState = state.students[oppStudent.num];
+      const oppState = state.students[oppStudent.num] || state.students[1];
       const oppCard = ALL_CARDS.find(c => c.id === oppState.repCardId) || ALL_CARDS[0];
 
       const aiDifficultyMult = 0.75 + (oppCard.star * 0.16);
@@ -1757,7 +1769,8 @@
         modeTitle = '🧑‍🤝‍🧑 친구 랜덤 1vs1 매칭';
         p2Title = `${oppStudent.name} (${oppCard.name})`;
       } else if (mode === 'friend2') {
-        const ally = others[Math.floor(Math.random() * others.length)];
+        const allyPool = others.filter(s => s.num !== oppStudent.num);
+        const ally = (allyPool.length ? allyPool : others)[Math.floor(Math.random() * (allyPool.length ? allyPool.length : others.length))];
         const allyCard = ALL_CARDS.find(c => c.id === state.students[ally.num].repCardId) || ALL_CARDS[0];
         allyBonus = Math.round(allyCard.power * 0.6);
         enemyAllyBonus = Math.round(oppCard.power * 0.5);
@@ -1781,11 +1794,13 @@
       addAuditLog(`${st.num}번 ${st.name} 배틀 시작 (${modeTitle})`);
       saveState();
 
-      document.getElementById('battleArenaBox').style.display = 'block';
+      const arenaBox = document.getElementById('battleArenaBox');
+      arenaBox.style.display = 'block';
       document.getElementById('battleModeLabel').textContent = modeTitle;
       document.getElementById('battleControls').style.display = 'flex';
-      document.getElementById('battleLog').innerHTML = `<div>🔔 배틀 시작! <b>${p1Title}</b> vs <b>${p2Title}</b></div>`;
+      document.getElementById('battleLog').innerHTML = `<div>🔔 배틀 시작! <b>${p1Title}</b> vs <b>${p2Title}</b> — 아래 공격/스킬 버튼을 눌러 진행하세요.</div>`;
       updateBattleUI();
+      arenaBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function updateBattleUI() {
@@ -2057,8 +2072,9 @@
     }
 
     function renderAll() {
+      const devVisible = document.getElementById('devPanel') && document.getElementById('devPanel').style.display === 'block';
       const sdOverlay = document.getElementById('shutdownOverlay');
-      if (state.serverShutdown && state.serverShutdown.active) {
+      if (state.serverShutdown && state.serverShutdown.active && !devVisible) {
         sdOverlay.classList.add('open');
         document.getElementById('shutdownReasonText').textContent = state.serverShutdown.reason;
       } else {
@@ -2096,7 +2112,6 @@
         cardSel.innerHTML = ALL_CARDS.map(c => `<option value="${c.id}">[${c.star}성] ${c.name}</option>`).join('');
       }
 
-      // 선생님 전체 계정 및 비밀번호 관리 테이블
       const tBody = document.getElementById('teacherStudentTable');
       if (tBody) {
         tBody.innerHTML = STUDENT_ROSTER.map(s => {
@@ -2238,7 +2253,7 @@
       attBtn.disabled = attended; attBtn.style.opacity = attended ? '0.5' : '1';
       attBtn.textContent = attended ? '오늘 출석 완료됨' : '✅ 출석체크하고 5,000 블랙칩 받기';
 
-      document.getElementById('battleLimitBadge').textContent = `오늘 남은 횟수: ${8 - st.battleCountToday} / 8회`;
+      document.getElementById('battleLimitBadge').textContent = `오늘 남은 횟수: ${8 - (st.battleCountToday || 0)} / 8회`;
 
       const alreadyVotedToday = st.lastMvpVoteDay === today;
       document.getElementById('mvpVoteStatusBadge').textContent = alreadyVotedToday ? '✅ 오늘 투표 완료' : '🗳️ 오늘 투표 가능';
@@ -2295,7 +2310,6 @@
           }).join('')
         : '<div style="text-align:center;color:#64748b;padding:20px;">현재 등록된 퀴즈가 없습니다.</div>';
 
-      // 칭호샵 10종 렌더링
       const titleShopEl = document.getElementById('titleShopGrid');
       if (titleShopEl) {
         const ownedTitles = Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
@@ -2329,7 +2343,7 @@
                 <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px;">${item.desc}</div>
                 <div style="font-size:14px;font-weight:900;color:#b45309;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
               </div>
-              <button onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:10px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
+              <button type="button" onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:10px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
                 ${btnText}
               </button>
             </div>
