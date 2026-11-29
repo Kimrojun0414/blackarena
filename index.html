@@ -881,7 +881,7 @@
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.7 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.8 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
         <button id="toggleShutdownBtn" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
@@ -1010,8 +1010,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v27_fb';
-    const DB_PATH = 'class1_blackchip_arena_v27_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v28_fb';
+    const DB_PATH = 'class1_blackchip_arena_v28_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1201,14 +1201,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: 'v27 완성본 적용 완료! 칭호샵, 1대1/2대2/AI 배틀, 실시간 동기화가 한 번에 정리되었습니다.' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: 'v28 동기화 충돌 방지 패치 완료! 기기 간 돈·로그 반영이 개선되었습니다.' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v27 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v28 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1250,14 +1250,15 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v26_fb')
-      || localStorage.getItem('class1_blackchip_arena_v25_fb');
+      || localStorage.getItem('class1_blackchip_arena_v27_fb')
+      || localStorage.getItem('class1_blackchip_arena_v26_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
     let fbRef = null;
     let remoteSyncedOnce = false;
+    let isSavingRemote = false;
 
     function initFirebaseSync() {
       const badge = document.getElementById('syncStatusBadge');
@@ -1268,6 +1269,7 @@
         badge.className = 'sync-badge sync-live';
 
         fbRef.on('value', snap => {
+          if (isSavingRemote) return;
           const val = snap.val();
           if (val) {
             remoteSyncedOnce = true;
@@ -1290,12 +1292,34 @@
       }
     }
 
-    function saveState() {
+    function saveState(changedStudentNum = null) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
-      if (fbRef) {
-        fbRef.set(state).catch(() => {});
+      if (!fbRef) return;
+
+      isSavingRemote = true;
+      const updates = {
+        vaultChips: state.vaultChips,
+        vaultLogs: state.vaultLogs,
+        notices: state.notices,
+        mvpVotes: state.mvpVotes,
+        mindVoices: state.mindVoices,
+        quizzes: state.quizzes,
+        auditLogs: state.auditLogs,
+        serverShutdown: state.serverShutdown
+      };
+
+      if (changedStudentNum !== null && state.students[changedStudentNum]) {
+        updates[`students/${changedStudentNum}`] = state.students[changedStudentNum];
+      } else {
+        updates.students = state.students;
       }
+
+      fbRef.update(updates)
+        .catch(() => {})
+        .finally(() => {
+          setTimeout(() => { isSavingRemote = false; }, 150);
+        });
     }
 
     function addToVault(amount, reason) {
@@ -1398,7 +1422,7 @@
       document.getElementById('logoutBtn').style.display = 'inline-flex';
 
       addAuditLog(`${st.num}번 ${st.name} 로그인`);
-      saveState();
+      saveState(st.num);
     }
 
     function logout() {
@@ -1446,7 +1470,7 @@
       document.getElementById('devPanel').style.display = 'block';
       addAuditLog('개발자(4. 김로준) 권한 콘솔 접속');
       renderAll();
-      if (fbRef) fbRef.set(state).catch(() => {});
+      if (fbRef) fbRef.update({ auditLogs: state.auditLogs }).catch(() => {});
     }
 
     function hideAllMainScreens() {
@@ -1488,12 +1512,13 @@
           state.students[s.num].chips = Math.max(0, state.students[s.num].chips + sign * amt);
         });
         addAuditLog(`선생님 전체 ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'}`);
+        saveState();
       } else {
         const st = state.students[Number(target)];
         st.chips = Math.max(0, st.chips + sign * amt);
         addAuditLog(`선생님 ${st.num}번 ${st.name} ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'}`);
+        saveState(st.num);
       }
-      saveState();
       showToast('✅ 블랙칩 처리 완료!');
     }
 
@@ -1508,7 +1533,7 @@
       st.password = nextPw;
       if (inp) inp.value = '';
       addAuditLog(`선생님 ${st.num}번 ${st.name} 비밀번호 변경 완료`);
-      saveState();
+      saveState(st.num);
       showToast(`🔐 ${st.num}번 ${st.name} 비밀번호가 [${nextPw}]로 변경되었습니다.`);
     }
 
@@ -1516,7 +1541,7 @@
       const st = state.students[num];
       st.password = '000000';
       addAuditLog(`선생님 ${st.num}번 ${st.name} 비밀번호 초기화 (000000)`);
-      saveState();
+      saveState(st.num);
       showToast(`🔑 ${st.num}번 ${st.name} 비밀번호가 000000으로 초기화되었습니다.`);
     }
 
@@ -1529,12 +1554,13 @@
           state.students[s.num].chips = Math.max(0, state.students[s.num].chips + sign * amt);
         });
         addAuditLog(`개발자 전체 ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'}`);
+        saveState();
       } else {
         const st = state.students[Number(target)];
         st.chips = Math.max(0, st.chips + sign * amt);
         addAuditLog(`개발자 ${st.num}번 ${st.name} ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'}`);
+        saveState(st.num);
       }
-      saveState();
       showToast('✅ 개발자 블랙칩 처리 완료!');
     }
 
@@ -1548,12 +1574,13 @@
           state.students[s.num].cards[cardId] = (state.students[s.num].cards[cardId] || 0) + 1;
         });
         addAuditLog(`개발자 전체에게 [${card.star}성] ${card.name} 지급`);
+        saveState();
       } else {
         const st = state.students[Number(target)];
         st.cards[cardId] = (st.cards[cardId] || 0) + 1;
         addAuditLog(`개발자 ${st.num}번 ${st.name}에게 [${card.star}성] ${card.name} 지급`);
+        saveState(st.num);
       }
-      saveState();
       showToast(`🎴 [${card.star}성] ${card.name} 지급 완료!`);
     }
 
@@ -1649,7 +1676,7 @@
       addAuditLog(`${st.num}번 ${st.name} 뽑기 → [${card.star}성] ${card.name}`);
       renderDrawnCard(card);
       playFanfare(card.star >= 5);
-      saveState();
+      saveState(st.num);
       showToast(`🎉 [${card.star}성] ${card.name} 카드를 획득했습니다!`);
     }
 
@@ -1690,7 +1717,7 @@
       st.repCardId = cardId;
       const card = ALL_CARDS.find(c => c.id === cardId);
       addAuditLog(`${st.num}번 ${st.name} 대표 카드 장착: [${card.star}성] ${card.name}`);
-      saveState();
+      saveState(st.num);
       showToast(`⭐ [${card.star}성] ${card.name} 대표 장착 완료!`);
     }
 
@@ -1716,7 +1743,7 @@
         playTone(180, 0.3, 0.08, 'sawtooth');
         showToast(`💥 강화 실패... (성공 확률 ${chance}%)`);
       }
-      saveState();
+      saveState(st.num);
     }
 
     function buyShopItem(itemId) {
@@ -1728,7 +1755,7 @@
       addToVault(item.price, `${st.num}번 ${st.name} ${item.name}`);
       addAuditLog(`${st.num}번 ${st.name} ${item.name} 구매`);
       playTone(660, 0.2, 0.08, 'triangle');
-      saveState();
+      saveState(st.num);
       showToast(`✨ ${item.name} 적용 완료!`);
     }
 
@@ -1745,7 +1772,7 @@
       if (st.ownedTitles.includes(item.name)) {
         st.equippedTitle = item.name;
         addAuditLog(`${st.num}번 ${st.name} 칭호 장착: ${item.name}`);
-        saveState();
+        saveState(st.num);
         showToast(`👑 [${item.name}] 칭호를 장착했습니다!`);
         return;
       }
@@ -1761,7 +1788,7 @@
       addToVault(item.price, `${st.num}번 ${st.name} 칭호 구매 (${item.name})`);
       addAuditLog(`${st.num}번 ${st.name} 칭호 구매 및 장착: ${item.name} (${item.price.toLocaleString()}칩)`);
       playFanfare(true);
-      saveState();
+      saveState(st.num);
       showToast(`👑 [${item.name}] 칭호를 구매하고 장착했습니다!`);
     }
 
@@ -1832,7 +1859,7 @@
       st.chips += 5000;
       addAuditLog(`${st.num}번 ${st.name} 출석체크 (+5,000 블랙칩)`);
       playFanfare(false);
-      saveState();
+      saveState(st.num);
       showToast('📅 출석체크 완료! +5,000 블랙칩 지급!');
     }
 
@@ -1896,7 +1923,7 @@
       };
 
       addAuditLog(`${st.num}번 ${st.name} 배틀 시작 (${modeTitle})`);
-      saveState();
+      saveState(st.num);
 
       const arenaBox = document.getElementById('battleArenaBox');
       arenaBox.style.display = 'block';
@@ -1947,7 +1974,7 @@
         const st = state.students[currentStudentNum];
         st.chips += 1500;
         addAuditLog(`${st.num}번 ${st.name} 배틀 승리 (+1,500 블랙칩)`);
-        saveState();
+        saveState(st.num);
         playFanfare(true);
         log.innerHTML = `<div style="color:#fde047;font-weight:900;">🏆 승리! 보상으로 +1,500 블랙칩을 획득했습니다!</div>` + log.innerHTML;
         updateBattleUI();
@@ -2117,7 +2144,7 @@
       const targetName = state.students[targetNum].name;
       addAuditLog(`${st.num}번 ${st.name} → ${targetNum}번 ${targetName} MVP 투표`);
       playTone(587.33, 0.2, 0.08, 'triangle');
-      saveState();
+      saveState(st.num);
       showToast(`🏆 ${targetNum}번 ${targetName}님에게 MVP 투표 완료!`);
     }
 
@@ -2133,7 +2160,7 @@
       winner.chips += 25000;
       state.mvpVotes = {};
       addAuditLog(`MVP 주간 정산 완료! ${winner.num}번 ${winner.name} (${maxVotes}표) +25,000 블랙칩 지급`);
-      saveState();
+      saveState(winner.num);
       showToast(`🏆 주간 MVP ${winner.num}번 ${winner.name}님에게 +25,000 블랙칩 지급!`);
     }
 
@@ -2145,7 +2172,7 @@
       state.mindVoices.unshift({ time: nowStr, fromNum: st.num, fromName: st.name, message: msg });
       document.getElementById('voiceInput').value = '';
       addAuditLog(`${st.num}번 ${st.name} 마음의 소리 전송 (개발자 4. 김로준)`);
-      saveState();
+      saveState(st.num);
       showToast('💌 4. 김로준 개발자에게 마음의 소리가 전달되었습니다!');
     }
 
@@ -2176,7 +2203,7 @@
         st.chips += 5000;
         addAuditLog(`${st.num}번 ${st.name} 퀴즈 정답 (+5,000 블랙칩)`);
         playFanfare(true);
-        saveState();
+        saveState(st.num);
         showToast('🎉 정답입니다! +5,000 블랙칩 지급!');
       } else {
         playTone(190, 0.2, 0.07, 'sawtooth');
