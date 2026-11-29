@@ -522,7 +522,7 @@
         <div style="font-size:13px;color:#64748b;margin-top:4px;">본인 번호와 이름을 클릭해 로그인하세요. (초기 비밀번호: <b>000000</b>)</div>
       </div>
       <div style="font-size:12px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:8px 14px;border-radius:12px;">
-        총 25명 계정 · 전체 기기 실시간 동기화 (v31)
+        총 25명 계정 · 전체 기기 실시간 동기화 (v32)
       </div>
     </div>
     <div id="rosterGrid" class="roster-grid"></div>
@@ -881,7 +881,7 @@
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v3.1 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v3.2 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
         <button id="toggleShutdownBtn" type="button" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
@@ -1010,8 +1010,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v31_fb';
-    const DB_PATH = 'class1_blackchip_arena_v31_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v32_fb';
+    const DB_PATH = 'class1_blackchip_arena_v32_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1189,6 +1189,17 @@
       };
     }
 
+    function sanitizeCardsMap(rawCards) {
+      const clean = { 'c_1_0': 1 };
+      if (!rawCards || typeof rawCards !== 'object') return clean;
+      Object.keys(rawCards).forEach(k => {
+        const n = Math.max(0, parseInt(rawCards[k], 10) || 0);
+        if (n > 0) clean[k] = n;
+      });
+      if (!clean['c_1_0'] || clean['c_1_0'] < 1) clean['c_1_0'] = 1;
+      return clean;
+    }
+
     function createInitialState() {
       const students = {};
       STUDENT_ROSTER.forEach(s => {
@@ -1213,14 +1224,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-30', category: '4. 김로준 (개발자)의 공지', text: 'v31 셧다운 동기화 분리 및 해제 개선 완료!' }
+          { time: '2026-11-30', category: '4. 김로준 (개발자)의 공지', text: 'v32 블랙칩 차감 및 카드 저장 동기화 안정화 완료!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v31 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v32 초기화 완료'],
         serverShutdown: { active: false, reason: '' }
       };
     }
@@ -1247,8 +1258,9 @@
           num: s.num,
           name: s.name,
           password: (existing && existing.password) ? String(existing.password) : '000000',
-          chips: (existing && typeof existing.chips === 'number') ? existing.chips : base.students[s.num].chips,
-          cards: Object.assign({ 'c_1_0': 1 }, (existing && existing.cards) || {}),
+          chips: (existing && typeof existing.chips === 'number') ? Math.max(0, Math.floor(existing.chips)) : base.students[s.num].chips,
+          cards: sanitizeCardsMap(existing && existing.cards),
+          luckMult: (existing && Number(existing.luckMult) > 1) ? Number(existing.luckMult) : 1,
           ownedTitles: Array.isArray(existing && existing.ownedTitles)
             ? existing.ownedTitles
             : (FIXED_TITLE_BY_NUM[s.num] ? [FIXED_TITLE_BY_NUM[s.num]] : [])
@@ -1256,9 +1268,12 @@
         if (!merged.equippedTitle && FIXED_TITLE_BY_NUM[s.num]) {
           merged.equippedTitle = FIXED_TITLE_BY_NUM[s.num];
         }
+        if (!merged.cards[merged.repCardId]) {
+          merged.repCardId = 'c_1_0';
+        }
         base.students[s.num] = merged;
       });
-      base.vaultChips = Number(raw.vaultChips || 0);
+      base.vaultChips = Math.max(0, Number(raw.vaultChips || 0));
       base.vaultLogs = normalizeLogs(raw.vaultLogs);
       base.notices = Array.isArray(raw.notices) && raw.notices.length ? raw.notices : base.notices;
       base.mvpVotes = Object.assign({}, raw.mvpVotes || {});
@@ -1281,8 +1296,8 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v30_fb')
-      || localStorage.getItem('class1_blackchip_arena_v29_fb');
+      || localStorage.getItem('class1_blackchip_arena_v31_fb')
+      || localStorage.getItem('class1_blackchip_arena_v30_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     state.serverShutdown = { active: false, reason: '' };
 
@@ -1292,6 +1307,7 @@
     let fbRef = null;
     let remoteSyncedOnce = false;
     let manualShutdownOverrideUntil = 0;
+    let localStudentWriteUntil = 0;
 
     function initFirebaseSync() {
       const badge = document.getElementById('syncStatusBadge');
@@ -1306,10 +1322,19 @@
           if (val) {
             remoteSyncedOnce = true;
             const prevSd = Object.assign({}, state.serverShutdown);
+            const prevMyStudent = (currentStudentNum !== null && Date.now() < localStudentWriteUntil && state.students[currentStudentNum])
+              ? JSON.parse(JSON.stringify(state.students[currentStudentNum]))
+              : null;
+
             state = normalizeState(val);
+
             if (Date.now() < manualShutdownOverrideUntil) {
               state.serverShutdown = prevSd;
             }
+            if (prevMyStudent && currentStudentNum !== null) {
+              state.students[currentStudentNum] = prevMyStudent;
+            }
+
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
             badge.textContent = '🟢 전 기기 실시간 동기화 중';
@@ -1317,7 +1342,7 @@
           } else if (!remoteSyncedOnce) {
             remoteSyncedOnce = true;
             const initialPayload = Object.assign({}, state, {
-              auditLogs: { init_0: '[시스템] 우리반 블랙칩 카드 아레나 v31 시작' },
+              auditLogs: { init_0: '[시스템] 우리반 블랙칩 카드 아레나 v32 시작' },
               vaultLogs: {},
               serverShutdown: { active: false, reason: '' }
             });
@@ -1334,6 +1359,13 @@
     }
 
     function saveState(changedStudentNum = null) {
+      if (changedStudentNum !== null) {
+        localStudentWriteUntil = Date.now() + 2500;
+        if (state.students[changedStudentNum]) {
+          state.students[changedStudentNum].cards = sanitizeCardsMap(state.students[changedStudentNum].cards);
+          state.students[changedStudentNum].chips = Math.max(0, Math.floor(Number(state.students[changedStudentNum].chips) || 0));
+        }
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
       if (!fbRef) return;
@@ -1353,14 +1385,16 @@
     }
 
     function addToVault(amount, reason) {
-      state.vaultChips += amount;
+      const safeAmt = Math.max(0, Math.floor(Number(amount) || 0));
+      state.vaultChips += safeAmt;
       const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const line = `[${nowStr}] +${amount.toLocaleString()} 블랙칩 (${reason})`;
+      const line = `[${nowStr}] +${safeAmt.toLocaleString()} 블랙칩 (${reason})`;
       state.vaultLogs.unshift(line);
       if (state.vaultLogs.length > 50) state.vaultLogs.pop();
 
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (fbRef) {
-        fbRef.child('vaultChips').transaction(cur => (Number(cur) || 0) + amount).catch(() => {});
+        fbRef.child('vaultChips').set(state.vaultChips).catch(() => {});
         fbRef.child('vaultLogs').push(line).catch(() => {});
       }
     }
@@ -1719,10 +1753,13 @@
     }
 
     function drawCard() {
+      if (currentStudentNum === null) { showToast('❌ 먼저 로그인하세요.'); return; }
       const st = state.students[currentStudentNum];
-      if (st.chips < 5000) { showToast('❌ 블랙칩이 부족합니다! (필요: 5,000 블랙칩)'); return; }
-      st.chips -= 5000;
-      addToVault(5000, `${st.num}번 ${st.name} 카드 뽑기`);
+      const cost = 5000;
+      if (st.chips < cost) { showToast('❌ 블랙칩이 부족합니다! (필요: 5,000 블랙칩)'); return; }
+
+      st.chips = Math.max(0, Number(st.chips) - cost);
+      st.cards = sanitizeCardsMap(st.cards);
 
       const mult = st.luckMult || 1;
       st.luckMult = 1;
@@ -1738,8 +1775,9 @@
 
       const pool = ALL_CARDS.filter(c => c.star === chosenStar);
       const card = pool[Math.floor(Math.random() * pool.length)];
-      st.cards[card.id] = (st.cards[card.id] || 0) + 1;
+      st.cards[card.id] = (parseInt(st.cards[card.id], 10) || 0) + 1;
 
+      addToVault(cost, `${st.num}번 ${st.name} 카드 뽑기`);
       addAuditLog(`${st.num}번 ${st.name} 뽑기 (-5,000칩) → [${card.star}성] ${card.name}`);
       renderDrawnCard(card);
       playFanfare(card.star >= 5);
@@ -1790,9 +1828,13 @@
 
     function upgradeCard(cardId) {
       const st = state.students[currentStudentNum];
+      st.cards = sanitizeCardsMap(st.cards);
       const baseCard = ALL_CARDS.find(c => c.id === cardId);
       if (!baseCard || baseCard.star >= 10 || (st.cards[cardId] || 0) < 2) return;
       st.cards[cardId] -= 2;
+      if (st.cards[cardId] <= 0) delete st.cards[cardId];
+      if (!st.cards['c_1_0']) st.cards['c_1_0'] = 1;
+
       const nextTier = TIER_META.find(t => t.star === baseCard.star + 1);
       const mult = st.luckMult || 1;
       st.luckMult = 1;
@@ -1814,10 +1856,11 @@
     }
 
     function buyShopItem(itemId) {
+      if (currentStudentNum === null) { showToast('❌ 먼저 로그인하세요.'); return; }
       const st = state.students[currentStudentNum];
       const item = SHOP_ITEMS.find(i => i.id === itemId);
       if (st.chips < item.price) { showToast('❌ 블랙칩이 부족합니다.'); return; }
-      st.chips -= item.price;
+      st.chips = Math.max(0, Number(st.chips) - item.price);
       st.luckMult = item.mult;
       addToVault(item.price, `${st.num}번 ${st.name} ${item.name}`);
       addAuditLog(`${st.num}번 ${st.name} ${item.name} 구매 (-${item.price.toLocaleString()}칩)`);
@@ -1849,7 +1892,7 @@
         return;
       }
 
-      st.chips -= item.price;
+      st.chips = Math.max(0, Number(st.chips) - item.price);
       st.ownedTitles.push(item.name);
       st.equippedTitle = item.name;
       addToVault(item.price, `${st.num}번 ${st.name} 칭호 구매 (${item.name})`);
@@ -1923,7 +1966,7 @@
       const today = getDayIndex();
       if (st.lastAttendDay === today) { showToast('⚠️ 오늘은 이미 출석체크를 완료했습니다!'); return; }
       st.lastAttendDay = today;
-      st.chips += 5000;
+      st.chips = Number(st.chips) + 5000;
       addAuditLog(`${st.num}번 ${st.name} 출석체크 (+5,000 블랙칩)`);
       playFanfare(false);
       saveState(st.num);
@@ -2039,7 +2082,7 @@
       if (battleState.p2Hp <= 0) {
         battleState.over = true;
         const st = state.students[currentStudentNum];
-        st.chips += 1500;
+        st.chips = Number(st.chips) + 1500;
         addAuditLog(`${st.num}번 ${st.name} 배틀 승리 (+1,500 블랙칩)`);
         saveState(st.num);
         playFanfare(true);
@@ -2224,7 +2267,7 @@
       });
       if (topNum === null || maxVotes <= 0) { showToast('⚠️ 정산할 투표 기록이 없습니다.'); return; }
       const winner = state.students[topNum];
-      winner.chips += 25000;
+      winner.chips = Number(winner.chips) + 25000;
       state.mvpVotes = {};
       addAuditLog(`MVP 주간 정산 완료! ${winner.num}번 ${winner.name} (${maxVotes}표) +25,000 블랙칩 지급`);
       saveState(winner.num);
@@ -2267,7 +2310,7 @@
       if (!userAns) { showToast('정답을 입력하세요.'); return; }
       if (userAns.toLowerCase() === quiz.answer.toLowerCase()) {
         quiz.solvedBy.push(st.num);
-        st.chips += 5000;
+        st.chips = Number(st.chips) + 5000;
         addAuditLog(`${st.num}번 ${st.name} 퀴즈 정답 (+5,000 블랙칩)`);
         playFanfare(true);
         saveState(st.num);
