@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리반 블랙칩 카드 아레나 v2.1</title>
+  <title>우리반 블랙칩 카드 아레나 v2.2</title>
   <style>
     :root {
       --bg-main: #eef2f7;
@@ -307,11 +307,11 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    .title-card.emperor {
+    .title-card:hover {
       border-color: #eab308;
-      background: linear-gradient(135deg, #fffbeb 0%, #fef08a 50%, #ffffff 100%);
-      box-shadow: 0 10px 24px rgba(234, 179, 8, 0.22);
+      transform: translateY(-2px);
     }
 
     .wood-deck-board {
@@ -441,7 +441,7 @@
   <div class="notice-bar">
     <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
       <span id="globalNoticeAuthorBadge" class="notice-badge">📢 공지</span>
-      <span id="globalNoticeText" class="notice-text">우리반 블랙칩 카드 아레나 v2.1에 오신 것을 환영합니다!</span>
+      <span id="globalNoticeText" class="notice-text">우리반 블랙칩 카드 아레나 v2.2에 오신 것을 환영합니다!</span>
     </div>
     <button onclick="openNoticeModal()" style="background:rgba(255,255,255,0.2);color:#fff;padding:4px 11px;border-radius:8px;font-size:12px;font-weight:800;flex-shrink:0;">전체보기</button>
   </div>
@@ -467,7 +467,7 @@
         <p style="font-size:13px;color:#64748b;">본인 이름 카드를 눌러 로그인하세요. (초기 비밀번호: <b>000000</b> / 시작 지급: <b>50,000 블랙칩 + 1성 초보자</b>)</p>
       </div>
       <div style="font-size:12px;color:#475569;background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0;">
-        👑 칭호샵 오픈 · 최종 칭호 <b>나리반의 황제 (9,990,000칩)</b>
+        👑 칭호샵 10종 오픈 · 최소 <b>550,000 블랙칩</b>부터 구매 가능
       </div>
     </div>
     <div id="rosterGrid" class="roster-grid"></div>
@@ -714,11 +714,11 @@
         <div id="quizListContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
       </div>
 
-      <!-- 11. 칭호샵 (10종, 50만~999만) -->
+      <!-- 11. 칭호샵 (10종, 최소 50만 블랙칩 이상) -->
       <div id="tab-titles" class="panel-card" style="display:none;">
         <div class="panel-title">👑 명예 칭호샵 (10종)</div>
         <div class="panel-sub">
-          최소 <b>500,000 블랙칩</b>부터 구매 가능한 명예 칭호샵입니다. 최종 칭호 <b>나리반의 황제 (9,990,000 블랙칩)</b> 구매 시 <b>노랑색+하얀색 특별 계정 카드 효과</b>가 해금됩니다!
+          최소 <b>550,000 블랙칩</b>부터 구매 가능한 명예 칭호 10종입니다. 구매한 칭호는 언제든 클릭해 장착/변경할 수 있습니다!
         </div>
         <div id="titleShopGrid" class="title-shop-grid"></div>
       </div>
@@ -814,7 +814,7 @@
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.2 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.3 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
         <button id="toggleShutdownBtn" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
@@ -868,9 +868,9 @@
   <div id="changePwModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:400px;text-align:center;">
       <div style="font-size:38px;margin-bottom:6px;">🔐</div>
-      <div id="changePwHeading" style="font-size:20px;font-weight:900;color:#b91c1c;margin-bottom:6px;">초기 비밀번호를 변경해 주세요!</div>
+      <div id="changePwHeading" style="font-size:20px;font-weight:900;color:#b91c1c;margin-bottom:6px;">초기 비밀번호를 재설정해 주세요!</div>
       <p id="changePwDesc" style="font-size:13px;color:#475569;margin-bottom:14px;">
-        초기 비밀번호(000000)는 다른 친구가 들어올 수 있습니다.<br>나만의 새 비밀번호(4자 이상)를 설정해 주세요!
+        초기 비밀번호(000000) 상태입니다.<br>나만의 새 비밀번호(4자 이상)를 설정해 주세요!
       </p>
       <input id="newPwInput" type="password" maxlength="12" style="width:100%;text-align:center;font-size:16px;margin-bottom:14px;" placeholder="새 비밀번호 입력 (4자 이상)" />
       <div style="display:flex;gap:8px;">
@@ -942,7 +942,6 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
@@ -960,8 +959,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v21_fb';
-    const DB_PATH = 'class1_blackchip_arena_v21_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v22_fb';
+    const DB_PATH = 'class1_blackchip_arena_v22_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -983,18 +982,18 @@
       4: '개발자 | Developer'
     };
 
-    // 칭호샵 10종 (최소 500,000 ~ 최종 나리반의 황제 9,990,000 블랙칩)
+    // 칭호샵 10종 (최종 칭호 제외, 모두 500,000 블랙칩 이상)
     const TITLE_SHOP_ITEMS = [
-      { id: 't_01', name: '성실한 나리인', price: 500000, icon: '🌱', desc: '교실의 믿음직한 일원에게 주어지는 첫 번째 명예 칭호' },
-      { id: 't_02', name: '블랙칩 수집가', price: 750000, icon: '🪙', desc: '블랙칩을 차곡차곡 모은 자의 상징' },
-      { id: 't_03', name: '카드 마스터', price: 1100000, icon: '🃏', desc: '덱을 사랑하고 전략을 연구하는 결투가' },
-      { id: 't_04', name: '행운의 수호자', price: 1500000, icon: '🍀', desc: '강화와 뽑기의 기운을 부르는 수호자' },
-      { id: 't_05', name: '아레나 도전자', price: 2000000, icon: '⚔️', desc: '수많은 승부 속에서 단련된 투사' },
-      { id: 't_06', name: '전설의 사냥꾼', price: 2800000, icon: '🐉', desc: '초희귀 등급을 향해 나아가는 탐험가' },
-      { id: 't_07', name: '나리반의 수호신', price: 3800000, icon: '🛡️', desc: '반 전체의 든든한 버팀목이 되는 칭호' },
-      { id: 't_08', name: '천공의 지배자', price: 5200000, icon: '👑', desc: '정상에 근접한 자만 가질 수 있는 위엄' },
-      { id: 't_09', name: '신화적 대현자', price: 7200000, icon: '✨', desc: '전설을 넘어선 경지에 오른 대현자' },
-      { id: 't_10', name: '나리반의 황제', price: 9990000, icon: '🌞', desc: '최종 칭호 · 구매 시 노랑색+하얀색 계정 카드 특별 효과!', isEmperor: true }
+      { id: 't_01', name: '성실한 나리인', price: 550000, icon: '🌱', desc: '매일 성실하게 참여하는 우리반의 첫 번째 명예 칭호' },
+      { id: 't_02', name: '블랙칩 수집가', price: 850000, icon: '🪙', desc: '블랙칩을 꾸준히 모아온 알뜰한 자산가의 상징' },
+      { id: 't_03', name: '카드 마스터', price: 1250000, icon: '🃏', desc: '수많은 카드를 모으고 조합하는 전략가' },
+      { id: 't_04', name: '행운의 수호자', price: 1800000, icon: '🍀', desc: '뽑기와 강화의 기운을 끌어당기는 행운아' },
+      { id: 't_05', name: '아레나 결투사', price: 2400000, icon: '⚔️', desc: '1vs1 배틀에서 단련된 용맹한 투사' },
+      { id: 't_06', name: '전설의 사냥꾼', price: 3300000, icon: '🐉', desc: '초희귀 카드를 향해 나아가는 개척자' },
+      { id: 't_07', name: '미니게임 제왕', price: 4500000, icon: '🎮', desc: '오목·체스·두뇌 게임을 섭렵한 승부사' },
+      { id: 't_08', name: '나리반의 수호신', price: 5900000, icon: '🛡️', desc: '반 전체에 믿음직한 존재감을 남기는 칭호' },
+      { id: 't_09', name: '천공의 지배자', price: 7300000, icon: '👑', desc: '높은 경지에 오른 자만 달 수 있는 위엄' },
+      { id: 't_10', name: '신화적 대현자', price: 8800000, icon: '✨', desc: '깊은 내공과 명성을 겸비한 최상위 칭호' }
     ];
 
     const TIER_META = [
@@ -1038,14 +1037,6 @@
       if (st.num === 4) {
         return {
           backgroundImage: 'linear-gradient(135deg, #ffffff, #e9d5ff, #c084fc, #7e22ce, #ffffff)',
-          textClass: 'light-text'
-        };
-      }
-      // 최종 칭호 '나리반의 황제' 보유/장착 시 노랑색+하얀색 특별 그라데이션
-      const ownedTitles = Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
-      if (st.equippedTitle === '나리반의 황제' || ownedTitles.includes('나리반의 황제')) {
-        return {
-          backgroundImage: 'linear-gradient(135deg, #ffffff, #fef08a, #facc15, #ffffff, #eab308)',
           textClass: 'light-text'
         };
       }
@@ -1160,14 +1151,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵 10종과 최종 칭호 나리반의 황제가 추가되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵 10종과 초기 비번 재설정 기능이 업데이트되었습니다!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
-          { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '최종 칭호 "나리반의 황제"의 가격은 얼마일까요? (숫자만)', answer: '9990000', solvedBy: [] }
+          { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵에서 가장 비싼 칭호의 가격은 얼마일까요? (숫자만)', answer: '8800000', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.1 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.2 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1185,6 +1176,10 @@
             ? existing.ownedTitles
             : (FIXED_TITLE_BY_NUM[s.num] ? [FIXED_TITLE_BY_NUM[s.num]] : [])
         });
+        // 비밀번호가 '000000'이면 무조건 초기 비밀번호 재설정 대상으로 취급
+        if (merged.password === '000000') {
+          merged.pwChanged = false;
+        }
         if (!merged.equippedTitle && FIXED_TITLE_BY_NUM[s.num]) {
           merged.equippedTitle = FIXED_TITLE_BY_NUM[s.num];
         }
@@ -1207,7 +1202,11 @@
       if (state.auditLogs.length > 150) state.auditLogs.pop();
     }
 
-    let state = normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
+    // 이전 버전 로컬키도 함께 확인해 데이터 호환
+    const rawSaved = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem('class1_blackchip_arena_v21_fb')
+      || localStorage.getItem('class1_blackchip_arena_v2_fb');
+    let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
@@ -1225,8 +1224,7 @@
           const val = snap.val();
           if (val) {
             const incoming = normalizeState(val);
-            // 현재 로그인한 학생의 비밀번호 변경 직후 덮어쓰기 방지
-            if (currentStudentNum !== null && state.students[currentStudentNum]?.pwChanged && !incoming.students[currentStudentNum]?.pwChanged) {
+            if (currentStudentNum !== null && state.students[currentStudentNum]?.pwChanged && state.students[currentStudentNum]?.password !== '000000') {
               incoming.students[currentStudentNum].password = state.students[currentStudentNum].password;
               incoming.students[currentStudentNum].pwChanged = true;
             }
@@ -1234,7 +1232,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
           } else {
-            fbRef.set(state);
+            fbRef.set(state).catch(() => {});
           }
         }, () => {
           badge.textContent = '⚠️ DB 규칙 확인 필요';
@@ -1246,7 +1244,6 @@
       }
     }
 
-    // 즉시 로컬 반영 + 비동기 클라우드 전송 (로그인/동작 지연 방지)
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
@@ -1335,7 +1332,7 @@
       document.getElementById('loginModalTitle').textContent = `${num}번 ${st.name} 로그인`;
       document.getElementById('loginPwInput').value = '';
       openModal('loginModal');
-      setTimeout(() => document.getElementById('loginPwInput').focus(), 50);
+      setTimeout(() => document.getElementById('loginPwInput').focus(), 40);
     }
 
     function submitStudentLogin() {
@@ -1354,11 +1351,11 @@
       document.getElementById('studentDashboard').style.display = 'grid';
       document.getElementById('logoutBtn').style.display = 'inline-flex';
 
-      const isInitialPw = (st.password === '000000' || !st.pwChanged);
+      const needsInitialPwReset = (st.password === '000000' || st.pwChanged !== true);
       renderAll();
 
-      if (isInitialPw) {
-        openChangePwModal(true);
+      if (needsInitialPwReset) {
+        setTimeout(() => openChangePwModal(true), 60);
       }
 
       addAuditLog(`${st.num}번 ${st.name} 로그인`);
@@ -1369,14 +1366,14 @@
     function openChangePwModal(forced) {
       document.getElementById('newPwInput').value = '';
       document.getElementById('changePwHeading').textContent = forced
-        ? '⚠️ 초기 비밀번호를 변경해 주세요!'
+        ? '⚠️ 초기 비밀번호를 재설정해 주세요!'
         : '🔐 비밀번호 변경';
       document.getElementById('changePwDesc').innerHTML = forced
         ? '초기 비밀번호(000000)는 다른 사람이 들어올 수 있습니다.<br>나만의 새 비밀번호(4자 이상)를 설정하세요!'
         : '새로운 비밀번호(4자 이상)를 입력하세요.';
       document.getElementById('skipPwBtn').style.display = forced ? 'none' : 'block';
       openModal('changePwModal');
-      setTimeout(() => document.getElementById('newPwInput').focus(), 50);
+      setTimeout(() => document.getElementById('newPwInput').focus(), 40);
     }
 
     function saveNewPassword() {
@@ -1386,7 +1383,7 @@
       const st = state.students[currentStudentNum];
       st.password = npw;
       st.pwChanged = true;
-      addAuditLog(`${st.num}번 ${st.name} 비밀번호 변경 완료`);
+      addAuditLog(`${st.num}번 ${st.name} 비밀번호 재설정 완료`);
       closeModal('changePwModal');
       saveState();
       showToast('✅ 새 비밀번호가 저장되었습니다!');
@@ -1405,7 +1402,7 @@
     function openTeacherLoginModal() {
       document.getElementById('teacherPwInput').value = '';
       openModal('teacherLoginModal');
-      setTimeout(() => document.getElementById('teacherPwInput').focus(), 50);
+      setTimeout(() => document.getElementById('teacherPwInput').focus(), 40);
     }
     function submitTeacherLogin() {
       const pw = document.getElementById('teacherPwInput').value.trim();
@@ -1423,7 +1420,7 @@
     function openDevLoginModal() {
       document.getElementById('devPwInput').value = '';
       openModal('devLoginModal');
-      setTimeout(() => document.getElementById('devPwInput').focus(), 50);
+      setTimeout(() => document.getElementById('devPwInput').focus(), 40);
     }
     function submitDevLogin() {
       const pw = document.getElementById('devPwInput').value.trim();
@@ -1699,7 +1696,6 @@
       showToast(`✨ ${item.name} 적용 완료!`);
     }
 
-    // 칭호샵 구매 & 장착
     function buyOrEquipTitle(titleId) {
       const st = state.students[currentStudentNum];
       const item = TITLE_SHOP_ITEMS.find(t => t.id === titleId);
@@ -2175,7 +2171,6 @@
         ? `✨ 행운 버프 발동 중: 다음 뽑기/강화 확률 ${st.luckMult}배!`
         : '🍀 현재 적용 버프: 기본 확률 (1x)';
 
-      // 카드덱
       const ownedUnique = Object.keys(st.cards).filter(k => st.cards[k] > 0).length;
       document.getElementById('deckProgressText').textContent = `수집 현황: ${ownedUnique} / ${ALL_CARDS.length}종 (클릭하여 대표 카드 장착)`;
       let deckHtml = '';
@@ -2209,7 +2204,6 @@
       });
       document.getElementById('deckContainer').innerHTML = deckHtml;
 
-      // 강화
       const upgradable = ALL_CARDS.filter(c => c.star < 10 && (st.cards[c.id] || 0) >= 2);
       const upListEl = document.getElementById('upgradeList');
       upListEl.innerHTML = upgradable.length === 0
@@ -2228,7 +2222,6 @@
             `;
           }).join('');
 
-      // 행운 상점
       document.getElementById('shopGrid').innerHTML = SHOP_ITEMS.map(item => `
         <div class="shop-item">
           <div style="font-size:40px;margin-bottom:6px;">${item.icon}</div>
@@ -2239,7 +2232,6 @@
         </div>
       `).join('');
 
-      // 출석
       const today = getDayIndex();
       const attended = st.lastAttendDay === today;
       document.getElementById('attendStatusText').textContent = attended ? '✅ 오늘 출석체크를 이미 완료했습니다!' : '🎁 오늘 출석체크 보상을 받을 수 있습니다!';
@@ -2250,7 +2242,6 @@
 
       document.getElementById('battleLimitBadge').textContent = `오늘 남은 횟수: ${8 - st.battleCountToday} / 8회`;
 
-      // MVP 투표
       const alreadyVotedToday = st.lastMvpVoteDay === today;
       document.getElementById('mvpVoteStatusBadge').textContent = alreadyVotedToday ? '✅ 오늘 투표 완료' : '🗳️ 오늘 투표 가능';
 
@@ -2280,7 +2271,6 @@
         `;
       }).join('');
 
-      // 마음의 소리
       const myVoices = state.mindVoices.filter(v => v.fromNum === st.num);
       document.getElementById('myVoiceSentList').innerHTML = myVoices.length
         ? `<div style="font-weight:800;margin-bottom:6px;">내가 보낸 기록</div>` + myVoices.map(v =>
@@ -2288,7 +2278,6 @@
           ).join('')
         : '';
 
-      // 퀴즈
       document.getElementById('quizListContainer').innerHTML = state.quizzes.length
         ? state.quizzes.map(q => {
             const solved = q.solvedBy.includes(st.num);
@@ -2308,44 +2297,47 @@
           }).join('')
         : '<div style="text-align:center;color:#64748b;padding:20px;">현재 등록된 퀴즈가 없습니다.</div>';
 
-      // 칭호샵 10종
-      const ownedTitles = Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
-      document.getElementById('titleShopGrid').innerHTML = TITLE_SHOP_ITEMS.map((item, idx) => {
-        const isOwned = ownedTitles.includes(item.name);
-        const isEquipped = st.equippedTitle === item.name;
-        const canAfford = st.chips >= item.price;
+      // 칭호샵 10종 렌더링
+      const titleShopEl = document.getElementById('titleShopGrid');
+      if (titleShopEl) {
+        const ownedTitles = Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
+        titleShopEl.innerHTML = TITLE_SHOP_ITEMS.map((item, idx) => {
+          const isOwned = ownedTitles.includes(item.name);
+          const isEquipped = st.equippedTitle === item.name;
+          const canAfford = st.chips >= item.price;
 
-        let btnText = `${item.price.toLocaleString()} 블랙칩 구매`;
-        let btnBg = canAfford ? '#ca8a04' : '#cbd5e1';
-        let btnColor = canAfford ? '#ffffff' : '#64748b';
+          let btnText = `${item.price.toLocaleString()} 블랙칩 구매`;
+          let btnBg = canAfford ? '#ca8a04' : '#cbd5e1';
+          let btnColor = canAfford ? '#ffffff' : '#64748b';
 
-        if (isEquipped) {
-          btnText = '★ 현재 장착 중';
-          btnBg = '#0f172a';
-          btnColor = '#fde047';
-        } else if (isOwned) {
-          btnText = '칭호 장착하기';
-          btnBg = '#2563eb';
-          btnColor = '#ffffff';
-        }
+          if (isEquipped) {
+            btnText = '★ 현재 장착 중';
+            btnBg = '#0f172a';
+            btnColor = '#fde047';
+          } else if (isOwned) {
+            btnText = '칭호 장착하기';
+            btnBg = '#2563eb';
+            btnColor = '#ffffff';
+          }
 
-        return `
-          <div class="title-card ${item.isEmperor ? 'emperor' : ''}">
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span style="font-size:11px;font-weight:900;color:#64748b;">NO.${String(idx + 1).padStart(2, '0')}</span>
-                <span style="font-size:26px;">${item.icon}</span>
+          return `
+            <div class="title-card">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:11px;font-weight:900;color:#64748b;">NO.${String(idx + 1).padStart(2, '0')}</span>
+                  <span style="font-size:26px;">${item.icon}</span>
+                </div>
+                <div style="font-size:17px;font-weight:900;color:#0f172a;margin-bottom:4px;">${item.name}</div>
+                <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px;">${item.desc}</div>
+                <div style="font-size:14px;font-weight:900;color:#b45309;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
               </div>
-              <div style="font-size:17px;font-weight:900;color:#0f172a;margin-bottom:4px;">${item.name}</div>
-              <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px;">${item.desc}</div>
-              <div style="font-size:14px;font-weight:900;color:#b45309;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
+              <button onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:10px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
+                ${btnText}
+              </button>
             </div>
-            <button onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:10px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
-              ${btnText}
-            </button>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     initGomoku();
