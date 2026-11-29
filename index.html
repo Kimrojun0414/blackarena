@@ -313,7 +313,28 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+    }
+    .title-card.equipped {
+      border-color: #eab308;
+      background: #fffbeb;
+    }
+    .title-status-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .title-status-pill.owned {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .title-status-pill.equipped {
+      background: #fef08a;
+      color: #854d0e;
     }
     .shop-buy-btn {
       width: 100%;
@@ -612,9 +633,16 @@
 
       <!-- 5. 칭호샵 (10종) -->
       <div id="tab-titles" class="panel-card" style="display:none;">
-        <div class="panel-title">👑 명예 칭호샵 (10종)</div>
-        <div class="panel-sub">
-          최소 <b>550,000 블랙칩</b>부터 구매 가능한 명예 칭호 10종입니다. 구매한 칭호는 언제든 클릭해 장착/변경할 수 있습니다!
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <div>
+            <div class="panel-title">👑 명예 칭호샵 (10종)</div>
+            <div class="panel-sub" style="margin-bottom:0;">
+              최소 <b>550,000 블랙칩</b>부터 구매 가능한 명예 칭호 10종입니다. 구매 후 언제든 장착/변경할 수 있습니다!
+            </div>
+          </div>
+          <div id="currentEquippedTitleBox" style="background:#fef3c7;color:#92400e;padding:8px 14px;border-radius:12px;font-size:12px;font-weight:900;">
+            현재 장착 칭호: 없음
+          </div>
         </div>
         <div id="titleShopGrid" class="title-shop-grid"></div>
       </div>
@@ -978,8 +1006,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v24_fb';
-    const DB_PATH = 'class1_blackchip_arena_v24_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v25_fb';
+    const DB_PATH = 'class1_blackchip_arena_v25_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1041,6 +1069,7 @@
     };
 
     function getActiveTitle(st) {
+      if (!st) return '';
       if (st.equippedTitle) return st.equippedTitle;
       return FIXED_TITLE_BY_NUM[st.num] || '';
     }
@@ -1168,14 +1197,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵, 배틀 매칭, 셧다운 중 개발자 로그인이 정상화되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵 구매/장착 UI가 탭 전환 시에도 바로 그려지도록 수정되었습니다!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.4 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.5 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1217,8 +1246,8 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v23_fb')
-      || localStorage.getItem('class1_blackchip_arena_v22_fb');
+      || localStorage.getItem('class1_blackchip_arena_v24_fb')
+      || localStorage.getItem('class1_blackchip_arena_v23_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
@@ -1576,6 +1605,9 @@
         const el = document.getElementById(`tab-${t}`);
         if (el) el.style.display = (t === tabName) ? 'block' : 'none';
       });
+      if (tabName === 'titles') {
+        renderTitleShop();
+      }
       renderAll();
     }
 
@@ -1689,7 +1721,7 @@
 
     function buyOrEquipTitle(titleId) {
       if (currentStudentNum === null) {
-        showToast('❌ 먼저 계정에 로그인하세요.');
+        showToast('❌ 먼저 학생 계정에 로그인하세요.');
         return;
       }
       const st = state.students[currentStudentNum];
@@ -1717,7 +1749,66 @@
       addAuditLog(`${st.num}번 ${st.name} 칭호 구매 및 장착: ${item.name} (${item.price.toLocaleString()}칩)`);
       playFanfare(true);
       saveState();
-      showToast(`👑 축하합니다! [${item.name}] 칭호를 획득하고 장착했습니다!`);
+      showToast(`👑 [${item.name}] 칭호를 구매하고 장착했습니다!`);
+    }
+
+    function renderTitleShop() {
+      const titleShopEl = document.getElementById('titleShopGrid');
+      const eqBox = document.getElementById('currentEquippedTitleBox');
+      if (!titleShopEl) return;
+
+      const st = currentStudentNum !== null ? state.students[currentStudentNum] : null;
+      const activeTitle = st ? getActiveTitle(st) : '';
+      if (eqBox) {
+        eqBox.textContent = activeTitle ? `현재 장착 칭호: ${activeTitle}` : '현재 장착 칭호: 없음';
+      }
+
+      const ownedTitles = st && Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
+      const chips = st ? st.chips : 0;
+
+      titleShopEl.innerHTML = TITLE_SHOP_ITEMS.map((item, idx) => {
+        const isOwned = ownedTitles.includes(item.name);
+        const isEquipped = st && st.equippedTitle === item.name;
+        const canAfford = chips >= item.price;
+
+        let badgeClass = 'title-status-pill';
+        let badgeText = '미보유';
+        let btnText = `🛒 ${item.price.toLocaleString()} 블랙칩 구매`;
+        let btnBg = canAfford ? '#ca8a04' : '#cbd5e1';
+        let btnColor = canAfford ? '#ffffff' : '#64748b';
+
+        if (isEquipped) {
+          badgeClass = 'title-status-pill equipped';
+          badgeText = '장착 중';
+          btnText = '★ 현재 장착 중';
+          btnBg = '#0f172a';
+          btnColor = '#fde047';
+        } else if (isOwned) {
+          badgeClass = 'title-status-pill owned';
+          badgeText = '보유 중';
+          btnText = '👑 칭호 장착하기';
+          btnBg = '#2563eb';
+          btnColor = '#ffffff';
+        }
+
+        return `
+          <div class="title-card ${isEquipped ? 'equipped' : ''}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="${badgeClass}">${badgeText}</span>
+                <span style="font-size:26px;">${item.icon}</span>
+              </div>
+              <div style="font-size:11px;font-weight:900;color:#64748b;margin-bottom:2px;">칭호 #${idx + 1}</div>
+              <div style="font-size:17px;font-weight:900;color:#0f172a;margin-bottom:4px;">${item.name}</div>
+              <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px;">${item.desc}</div>
+              <div style="font-size:14px;font-weight:900;color:#b45309;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
+            </div>
+            <button type="button" onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:11px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
+              ${btnText}
+            </button>
+          </div>
+        `;
+      }).join('');
     }
 
     function doAttendance() {
@@ -2154,6 +2245,8 @@
         auditEl.innerHTML = state.auditLogs.map(l => `<div>• ${l}</div>`).join('');
       }
 
+      renderTitleShop();
+
       if (currentStudentNum === null) {
         renderRoster();
         return;
@@ -2309,47 +2402,6 @@
             `;
           }).join('')
         : '<div style="text-align:center;color:#64748b;padding:20px;">현재 등록된 퀴즈가 없습니다.</div>';
-
-      const titleShopEl = document.getElementById('titleShopGrid');
-      if (titleShopEl) {
-        const ownedTitles = Array.isArray(st.ownedTitles) ? st.ownedTitles : [];
-        titleShopEl.innerHTML = TITLE_SHOP_ITEMS.map((item, idx) => {
-          const isOwned = ownedTitles.includes(item.name);
-          const isEquipped = st.equippedTitle === item.name;
-          const canAfford = st.chips >= item.price;
-
-          let btnText = `${item.price.toLocaleString()} 블랙칩 구매`;
-          let btnBg = canAfford ? '#ca8a04' : '#cbd5e1';
-          let btnColor = canAfford ? '#ffffff' : '#64748b';
-
-          if (isEquipped) {
-            btnText = '★ 현재 장착 중';
-            btnBg = '#0f172a';
-            btnColor = '#fde047';
-          } else if (isOwned) {
-            btnText = '칭호 장착하기';
-            btnBg = '#2563eb';
-            btnColor = '#ffffff';
-          }
-
-          return `
-            <div class="title-card">
-              <div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                  <span style="font-size:11px;font-weight:900;color:#64748b;">NO.${String(idx + 1).padStart(2, '0')}</span>
-                  <span style="font-size:26px;">${item.icon}</span>
-                </div>
-                <div style="font-size:17px;font-weight:900;color:#0f172a;margin-bottom:4px;">${item.name}</div>
-                <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:10px;">${item.desc}</div>
-                <div style="font-size:14px;font-weight:900;color:#b45309;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
-              </div>
-              <button type="button" onclick="buyOrEquipTitle('${item.id}')" style="width:100%;padding:10px;border-radius:11px;font-weight:900;font-size:13px;background:${btnBg};color:${btnColor};">
-                ${btnText}
-              </button>
-            </div>
-          `;
-        }).join('');
-      }
     }
 
     initGomoku();
