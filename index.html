@@ -3,528 +3,561 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리반 블랙칩 카드 아레나 v2.2</title>
+  <title>우리반 블랙칩 카드 아레나</title>
   <style>
-    :root {
-      --bg-main: #eef2f7;
-      --bg-card: #ffffff;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-color: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 45%, #f8fafc 100%);
-      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
       min-height: 100vh;
-      overflow-x: hidden;
     }
-    button { cursor: pointer; border: none; outline: none; transition: all 0.15s ease; }
-    button:active { transform: scale(0.97); }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; transition: transform 0.14s ease, opacity 0.14s ease, filter 0.14s ease; }
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
+    button:active:not(:disabled) { transform: scale(0.98); }
     input, select, textarea {
-      outline: none;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
       background: #fff;
+      color: #0f172a;
     }
     input:focus, select:focus, textarea:focus {
-      border-color: #6366f1;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16);
+      outline: none;
+      border-color: #4f46e5;
     }
 
-    @keyframes gradShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    @keyframes floatCard {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes rainbowBorder {
-      0% { filter: hue-rotate(0deg); }
-      100% { filter: hue-rotate(360deg); }
-    }
-
-    .notice-bar {
-      background: linear-gradient(90deg, #1e1b4b, #312e81, #4338ca);
+    /* 상단바 */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
       color: #fff;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 700;
+      padding: 12px 20px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 90;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
     }
-    .notice-badge {
-      background: #fbbf24;
-      color: #111827;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      flex-shrink: 0;
-    }
-    .notice-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-    .top-header {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-color);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; color: #0f172a; flex-wrap: wrap; }
-    .sync-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 800; }
-    .sync-live { background: #dcfce7; color: #15803d; }
-    .sync-local { background: #fef3c7; color: #b45309; }
-
-    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill-btn {
-      background: #f1f5f9;
-      color: #334155;
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 17px; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .top-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
       padding: 8px 13px;
-      border-radius: 999px;
-      font-size: 13px;
+      border-radius: 10px;
+      font-size: 12px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
-    .pill-btn:hover { background: #e2e8f0; transform: translateY(-1px); }
-    .pill-btn.active-bgm { background: #dbeafe; color: #1d4ed8; }
-    .pill-btn.vault-btn { background: #1e293b; color: #fbbf24; }
-    .pill-btn.teacher-btn { background: #4f46e5; color: #fff; }
-    .pill-btn.dev-btn { background: linear-gradient(135deg, #7c3aed, #4c1d95); color: #fff; }
-    .pill-btn.logout-btn { background: #fee2e2; color: #b91c1c; }
+    .top-btn.active-bgm { background: #16a34a; color: #fff; }
+    .sync-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .sync-live { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.4); }
+    .sync-local { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.4); }
 
-    .login-container { max-width: 1160px; margin: 24px auto; padding: 0 16px 48px; }
+    /* 글로벌 공지 배너 */
+    .global-notice-bar {
+      background: linear-gradient(90deg, #4f46e5, #7c3aed);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .notice-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      margin-right: 8px;
+    }
+
+    /* 로그인 화면 */
+    .login-container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 18px 50px;
+    }
     .login-hero {
       background: #fff;
       border-radius: 22px;
-      padding: 22px 24px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
       margin-bottom: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-      border: 1px solid var(--border-color);
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
     }
     .roster-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
       gap: 14px;
     }
-
     .student-card {
-      background-size: 260% 260%;
-      animation: gradShift 6s ease infinite;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      border-radius: 20px;
-      padding: 16px 12px;
-      text-align: center;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      padding: 16px 14px;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
       position: relative;
+      overflow: hidden;
+      min-height: 175px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .student-card:hover { transform: translateY(-5px) scale(1.015); box-shadow: 0 14px 28px rgba(15, 23, 42, 0.16); }
-    .student-card.dark-text { color: #ffffff; }
-    .student-card.light-text { color: #0f172a; }
-
-    .student-num { font-size: 12px; font-weight: 900; opacity: 0.85; margin-bottom: 4px; }
-    .student-stars { font-size: 13px; letter-spacing: 1px; margin-bottom: 8px; font-weight: 900; }
-    .student-avatar {
-      width: 68px; height: 68px; margin: 0 auto 10px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #fde68a, #d97706);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 32px;
-      border: 3px solid rgba(255,255,255,0.92);
-      box-shadow: 0 6px 14px rgba(0,0,0,0.18);
-    }
-    .student-name { font-size: 17px; font-weight: 900; margin-bottom: 6px; }
-    .student-chip {
-      display: inline-block;
-      background: rgba(15, 23, 42, 0.86);
-      color: #fbbf24;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 11px;
-      border-radius: 999px;
-      margin-bottom: 7px;
-    }
+    .student-card:hover { transform: translateY(-4px); box-shadow: 0 14px 26px rgba(15, 23, 42, 0.22); }
+    .dark-text { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); }
+    .light-text { color: #0f172a; }
+    .student-num { font-size: 12px; font-weight: 900; opacity: 0.9; }
+    .student-stars { font-size: 11px; font-weight: 900; }
+    .student-avatar { font-size: 36px; text-align: center; margin: 6px 0; }
+    .student-name { font-size: 16px; font-weight: 900; text-align: center; }
+    .student-chip { font-size: 12px; font-weight: 800; text-align: center; margin-top: 2px; }
     .student-rep-pill {
       display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.82);
-      color: #1e293b;
-      border: 1px solid rgba(15, 23, 42, 0.12);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .title-tag {
-      display: block;
       margin-top: 6px;
-      font-size: 11px;
-      font-weight: 900;
+      font-size: 10px;
+      font-weight: 800;
       padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.78);
-      color: #fef08a;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .light-text .student-rep-pill { background: rgba(15, 23, 42, 0.09); }
+    .title-tag {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fde047;
     }
 
-    .dashboard-wrap {
-      max-width: 1280px;
-      margin: 20px auto;
-      padding: 0 16px 54px;
+    /* 대시보드 레이아웃 */
+    .dashboard-grid {
+      max-width: 1260px;
+      margin: 22px auto;
+      padding: 0 18px 56px;
       display: grid;
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 280px 1fr;
       gap: 20px;
       align-items: start;
     }
     @media (max-width: 900px) {
-      .dashboard-wrap { grid-template-columns: 1fr; }
+      .dashboard-grid { grid-template-columns: 1fr; }
     }
 
-    .left-sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .profile-box {
+    .sidebar-card, .panel-card {
       background: #fff;
-      border-radius: 22px;
+      border-radius: 20px;
       padding: 20px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
     }
-    .rep-badge-box {
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .menu-stack { display: flex; flex-direction: column; gap: 8px; }
+    .panel-title { font-size: 20px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+    .panel-sub { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+
+    .nav-grad-list { display: flex; flex-direction: column; gap: 7px; margin-top: 14px; }
     .nav-grad-btn {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      text-align: center;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
-    }
-    .nav-grad-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
-    .nav-grad-btn.active { outline: 3px solid #0f172a; transform: scale(1.02); }
-    .btn-gacha { background: linear-gradient(135deg, #22c55e, #15803d); }
-    .btn-deck { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-    .btn-upgrade { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .btn-shop { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
-    .btn-attend { background: linear-gradient(135deg, #14b8a6, #0f766e); }
-    .btn-battle { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .btn-minigame { background: linear-gradient(135deg, #ec4899, #be185d); }
-    .btn-mvp { background: linear-gradient(135deg, #f97316, #c2410c); }
-    .btn-voice { background: linear-gradient(135deg, #06b6d4, #0e7490); }
-    .btn-quiz { background: linear-gradient(135deg, #6366f1, #3730a3); }
-    .btn-title-shop { background: linear-gradient(135deg, #eab308, #a16207); }
-
-    .main-stage { display: flex; flex-direction: column; gap: 18px; }
-    .central-balance-banner {
-      background: #fff;
-      border-radius: 22px;
-      padding: 22px 24px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-      border: 1px solid var(--border-color);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .cb-name { font-size: 25px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
-    .cb-amount {
-      font-size: 23px;
-      font-weight: 900;
-      color: #111827;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .cb-buff {
-      margin-top: 8px;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
       font-size: 13px;
       font-weight: 800;
-      color: #059669;
-      background: #ecfdf5;
-      padding: 4px 12px;
-      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #334155, #1e293b);
+      opacity: 0.85;
+    }
+    .nav-grad-btn.active {
+      opacity: 1;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
     }
 
-    .panel-card {
-      background: #fff;
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
-      border: 1px solid var(--border-color);
-    }
-    .panel-title { font-size: 20px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-    .panel-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; }
-
-    .title-shop-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 14px;
-    }
-    .title-card {
-      border: 2px solid #e2e8f0;
+    .chip-banner {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+      color: #fff;
       border-radius: 18px;
-      padding: 18px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    /* 홀로그램 카드 */
+    .holo-stage { perspective: 900px; display: flex; justify-content: center; padding: 12px 0; }
+    .holo-card {
+      width: 260px;
+      min-height: 350px;
+      border-radius: 22px;
+      padding: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-    .title-card:hover {
-      border-color: #eab308;
-      transform: translateY(-2px);
-    }
-
-    .wood-deck-board {
-      background:
-        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 18px),
-        linear-gradient(180deg, #4a3123 0%, #372318 100%);
-      border-radius: 20px;
-      padding: 20px;
-      color: #fef3c7;
-      box-shadow: inset 0 2px 12px rgba(0,0,0,0.45);
-    }
-    .wood-header { background: rgba(0,0,0,0.35); border-radius: 12px; padding: 12px 16px; text-align: center; margin-bottom: 16px; }
-    .tier-section-tag {
-      display: inline-block;
-      background: linear-gradient(135deg, #d97706, #92400e);
-      color: #fff;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 6px 14px;
-      border-radius: 8px;
-      margin: 14px 0 10px;
-    }
-    .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px; }
-    .deck-slot-unlocked {
-      background: #fff; color: #1e293b; border-radius: 14px; padding: 10px 8px;
-      text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; position: relative;
-      transition: transform 0.15s ease;
-    }
-    .deck-slot-unlocked:hover { transform: translateY(-4px) scale(1.03); }
-    .deck-slot-locked {
-      background: repeating-linear-gradient(45deg, #2d1d14, #2d1d14 10px, #24160f 10px, #24160f 20px);
-      border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 18px 8px; text-align: center; color: #a8a29e;
-    }
-    .count-pill {
-      position: absolute; top: 6px; right: 6px; background: #0f172a; color: #fff;
-      font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
-    }
-    .tier-badge { display: inline-block; margin-top: 6px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; color: #fff; }
-
-    .holo-card-wrap { perspective: 1000px; width: 250px; height: 350px; margin: 12px auto; }
-    .holo-card {
-      width: 100%; height: 100%; border-radius: 22px; padding: 18px; color: #fff; position: relative;
-      transform-style: preserve-3d; transition: transform 0.1s ease-out; box-shadow: 0 20px 45px rgba(0,0,0,0.35);
-      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; user-select: none;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+      transition: transform 0.12s ease;
     }
     .holo-glare {
-      position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.45), transparent 65%);
-      mix-blend-mode: overlay; pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%);
+      pointer-events: none;
     }
     .anim-float { animation: floatCard 3s ease-in-out infinite; }
-    .anim-rainbow { animation: rainbowBorder 4s linear infinite; }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .anim-rainbow { filter: hue-rotate(0deg); animation: rainbowShift 4s linear infinite; }
+    @keyframes rainbowShift {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
 
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
-    .shop-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 20px 14px; text-align: center; }
-    .shop-buy-btn { margin-top: 12px; background: #8b5cf6; color: #fff; font-weight: 800; padding: 9px 22px; border-radius: 10px; font-size: 14px; }
-    .shop-buy-btn:hover { background: #7c3aed; }
+    /* 카드덱 */
+    .wood-deck-board {
+      background: linear-gradient(180deg, #451a03, #291002);
+      border-radius: 18px;
+      padding: 18px;
+      color: #fff;
+    }
+    .wood-header { border-bottom: 1px solid rgba(255, 255, 255, 0.15); padding-bottom: 12px; margin-bottom: 14px; }
+    .tier-section-tag {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fcd34d;
+      margin: 14px 0 8px;
+    }
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .deck-slot-unlocked {
+      background: #fff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+    }
+    .deck-slot-locked {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.45);
+      border-radius: 14px;
+      padding: 16px 10px;
+      text-align: center;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+    .count-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .tier-badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
 
+    /* 상점 & 칭호샵 */
+    .shop-grid, .title-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .shop-item, .title-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .shop-buy-btn {
+      width: 100%;
+      background: #4f46e5;
+      color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    /* 배틀 */
     .arcade-arena {
-      background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%);
-      color: #fff; border-radius: 20px; padding: 20px; border: 3px solid #38bdf8;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
     }
-    .hp-bar-bg { background: #334155; height: 14px; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .hp-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #84cc16); transition: width 0.35s ease; }
+    .hp-bar-bg {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #eab308);
+      transition: width 0.25s ease;
+    }
 
+    /* 미니게임 */
     .gomoku-board {
-      display: grid; grid-template-columns: repeat(11, 28px); grid-template-rows: repeat(11, 28px);
-      background: #deb887; padding: 8px; border-radius: 12px; border: 3px solid #78350f; width: fit-content; margin: 12px auto;
+      display: inline-grid;
+      grid-template-columns: repeat(11, 30px);
+      background: #d97706;
+      padding: 8px;
+      border-radius: 12px;
+      border: 2px solid #92400e;
     }
-    .gomoku-cell { width: 28px; height: 28px; border: 1px solid rgba(120, 53, 15, 0.35); display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .stone { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.4); }
-    .stone.black { background: radial-gradient(circle at 30% 30%, #475569, #0f172a); }
+    .gomoku-cell {
+      width: 30px;
+      height: 30px;
+      border: 1px solid rgba(69, 26, 3, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .stone { width: 22px; height: 22px; border-radius: 50%; }
+    .stone.black { background: radial-gradient(circle at 30% 30%, #475569, #090d16); }
     .stone.white { background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); }
 
     .chess-board {
-      display: grid; grid-template-columns: repeat(8, 38px); grid-template-rows: repeat(8, 38px);
-      border: 3px solid #334155; border-radius: 8px; width: fit-content; margin: 12px auto; overflow: hidden;
+      display: inline-grid;
+      grid-template-columns: repeat(8, 42px);
+      border: 3px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
     }
-    .chess-cell { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; user-select: none; }
-    .chess-light { background: #f1f5f9; }
+    .chess-cell {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+    }
+    .chess-light { background: #f8fafc; }
     .chess-dark { background: #94a3b8; }
-    .chess-selected { background: #fde047 !important; }
+    .chess-selected { outline: 3px solid #f59e0b; outline-offset: -3px; }
 
-    .mvp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+    /* MVP 투표 */
+    .mvp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
     .mvp-item {
-      border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #f8fafc;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .shutdown-overlay {
-      position: fixed; inset: 0; z-index: 500;
-      background: linear-gradient(135deg, #090d16, #1e1b4b);
-      color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
-    }
-    .shutdown-overlay.open { display: flex; }
-
+    /* 모달 & 셧다운 & 토스트 */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: #fff; border-radius: 22px; padding: 24px; max-width: 520px; width: 100%;
-      max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      background: #fff;
+      border-radius: 20px;
+      padding: 22px;
+      width: 100%;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
     }
+    .shutdown-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #090d16, #1e1b4b);
+      color: #fff;
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .shutdown-backdrop.open { display: flex; }
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 12px 22px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; z-index: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); display: none;
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 100;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
     }
   </style>
 </head>
 <body>
-
-  <div id="shutdownOverlay" class="shutdown-overlay">
-    <div style="font-size:64px;margin-bottom:14px;">🛠️</div>
-    <h1 style="font-size:28px;font-weight:900;margin-bottom:8px;">서버 업데이트 및 점검 중</h1>
-    <p id="shutdownReasonText" style="font-size:15px;color:#cbd5e1;max-width:460px;margin-bottom:22px;">
-      더 안정적이고 재미있는 업데이트를 위해 잠시 서버를 닫아두었습니다.
-    </p>
-    <button onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:12px 22px;border-radius:12px;font-weight:800;">
-      🛠️ 개발자 권한으로 접속 / 해제
-    </button>
-  </div>
-
-  <div class="notice-bar">
-    <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
-      <span id="globalNoticeAuthorBadge" class="notice-badge">📢 공지</span>
-      <span id="globalNoticeText" class="notice-text">우리반 블랙칩 카드 아레나 v2.2에 오신 것을 환영합니다!</span>
+  <!-- 서버 셧다운 오버레이 -->
+  <div id="shutdownOverlay" class="shutdown-backdrop">
+    <div style="max-width:440px;">
+      <div style="font-size:56px;margin-bottom:12px;">🛠️</div>
+      <div style="font-size:24px;font-weight:900;margin-bottom:8px;">서버 점검 및 업데이트 중</div>
+      <div id="shutdownReasonText" style="font-size:14px;color:#cbd5e1;margin-bottom:20px;">점검 중입니다.</div>
+      <button onclick="openDevLoginModal()" style="background:#7c3aed;color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;font-size:12px;">
+        개발자 로그인
+      </button>
     </div>
-    <button onclick="openNoticeModal()" style="background:rgba(255,255,255,0.2);color:#fff;padding:4px 11px;border-radius:8px;font-size:12px;font-weight:800;flex-shrink:0;">전체보기</button>
   </div>
 
-  <header class="top-header">
+  <!-- 상단바 -->
+  <header class="topbar">
     <div class="brand">
       <span>🃏 우리반 블랙칩 카드 아레나</span>
       <span id="syncStatusBadge" class="sync-badge sync-local">연결 확인 중...</span>
     </div>
-    <div class="header-controls">
-      <button id="bgmToggleBtn" class="pill-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
-      <button class="pill-btn vault-btn" onclick="openVaultModal()">🏦 0. 금고</button>
-      <button class="pill-btn teacher-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
-      <button class="pill-btn dev-btn" onclick="openDevLoginModal()">🛠️ 개발자 권한</button>
-      <button id="logoutBtn" class="pill-btn logout-btn" style="display:none;" onclick="logout()">로그아웃</button>
+    <div class="topbar-actions">
+      <button id="bgmToggleBtn" class="top-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
+      <button class="top-btn" onclick="openVaultModal()">🏦 중앙 금고</button>
+      <button class="top-btn" onclick="openNoticeModal()">📢 공지함</button>
+      <button class="top-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
+      <button class="top-btn" onclick="openDevLoginModal()">🛠️ 개발자 콘솔</button>
+      <button id="logoutBtn" class="top-btn" style="display:none;background:#dc2626;" onclick="logout()">로그아웃</button>
     </div>
   </header>
 
+  <!-- 최신 공지 배너 -->
+  <div class="global-notice-bar">
+    <div>
+      <span id="globalNoticeAuthorBadge" class="notice-badge">공지</span>
+      <span id="globalNoticeText" style="font-weight:800;">환영합니다!</span>
+    </div>
+    <button onclick="openNoticeModal()" style="background:rgba(255,255,255,0.2);color:#fff;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:800;">
+      전체 공지 보기
+    </button>
+  </div>
+
+  <!-- 로그인 화면 -->
   <main id="loginScreen" class="login-container">
     <div class="login-hero">
       <div>
-        <h2 style="font-size:22px;font-weight:900;margin-bottom:4px;">우리반 계정 선택 (0번 지현쌤 ~ 25번 허예은)</h2>
-        <p style="font-size:13px;color:#64748b;">본인 이름 카드를 눌러 로그인하세요. (초기 비밀번호: <b>000000</b> / 시작 지급: <b>50,000 블랙칩 + 1성 초보자</b>)</p>
+        <div style="font-size:22px;font-weight:900;">🎓 우리반 계정 선택</div>
+        <div style="font-size:13px;color:#64748b;margin-top:4px;">본인 번호와 이름을 클릭해 로그인하세요. (초기 비밀번호: <b>000000</b>)</div>
       </div>
-      <div style="font-size:12px;color:#475569;background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0;">
-        👑 칭호샵 10종 오픈 · 최소 <b>550,000 블랙칩</b>부터 구매 가능
+      <div style="font-size:12px;font-weight:800;color:#4f46e5;background:#eef2ff;padding:8px 14px;border-radius:12px;">
+        총 25명 계정 · 대표 카드 &amp; 명예 칭호 실시간 연동
       </div>
     </div>
     <div id="rosterGrid" class="roster-grid"></div>
   </main>
 
-  <main id="studentDashboard" class="dashboard-wrap" style="display:none;">
-    <aside class="left-sidebar">
-      <div class="profile-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <span id="sideStudentNum" style="font-size:12px;font-weight:800;color:#6366f1;">1번 학생</span>
-          <button onclick="openChangePwModal(false)" style="font-size:11px;background:#f1f5f9;padding:4px 8px;border-radius:6px;font-weight:700;">비밀번호 변경</button>
-        </div>
-        <h3 id="sideStudentName" style="font-size:20px;font-weight:900;margin-top:4px;">강민서</h3>
-        <div id="sideTitleBadge" style="display:none;margin-top:6px;font-size:12px;font-weight:900;color:#4f46e5;background:#eef2ff;padding:5px 10px;border-radius:8px;"></div>
-        <div class="rep-badge-box">
-          <div id="sideRepIcon" style="font-size:32px;">🗡️</div>
+  <!-- 학생 대시보드 -->
+  <main id="studentDashboard" class="dashboard-grid" style="display:none;">
+    <aside class="sidebar-card">
+      <div id="sideStudentNum" style="font-size:12px;font-weight:900;color:#4f46e5;">0번 계정</div>
+      <div id="sideStudentName" style="font-size:22px;font-weight:900;margin-top:2px;">이름</div>
+      <div id="sideTitleBadge" style="display:none;margin-top:6px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:900;padding:5px 10px;border-radius:10px;"></div>
+
+      <div style="margin-top:14px;padding:12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0;">
+        <div style="font-size:11px;color:#64748b;font-weight:800;">장착 중인 대표 카드</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
+          <span id="sideRepIcon" style="font-size:32px;">🗡️</span>
           <div>
-            <div style="font-size:11px;color:#64748b;font-weight:700;">대표 장착 카드</div>
             <div id="sideRepName" style="font-size:14px;font-weight:900;">초보자 (1성)</div>
-            <div id="sideRepPower" style="font-size:12px;color:#d97706;font-weight:800;">전투력 100</div>
+            <div id="sideRepPower" style="font-size:11px;color:#475569;font-weight:700;">전투력 100</div>
           </div>
         </div>
       </div>
 
-      <nav class="menu-stack">
-        <button class="nav-grad-btn btn-gacha active" data-tab="gacha" onclick="switchTab('gacha')">🎴 1. 카드 뽑기</button>
-        <button class="nav-grad-btn btn-deck" data-tab="deck" onclick="switchTab('deck')">📚 2. 카드덱</button>
-        <button class="nav-grad-btn btn-upgrade" data-tab="upgrade" onclick="switchTab('upgrade')">⚒️ 3. 카드 강화</button>
-        <button class="nav-grad-btn btn-shop" data-tab="shop" onclick="switchTab('shop')">🧪 4. 행운 상점</button>
-        <button class="nav-grad-btn btn-attend" data-tab="attend" onclick="switchTab('attend')">📅 5. 출석체크</button>
-        <button class="nav-grad-btn btn-battle" data-tab="battle" onclick="switchTab('battle')">⚔️ 6. 1vs1 배틀</button>
-        <button class="nav-grad-btn btn-minigame" data-tab="minigame" onclick="switchTab('minigame')">🎮 7. 그외 게임</button>
-        <button class="nav-grad-btn btn-mvp" data-tab="mvp" onclick="switchTab('mvp')">🏆 8. MVP 투표하기</button>
-        <button class="nav-grad-btn btn-voice" data-tab="voice" onclick="switchTab('voice')">💌 9. 마음의소리</button>
-        <button class="nav-grad-btn btn-quiz" data-tab="quiz" onclick="switchTab('quiz')">🧠 10. 퀴즈</button>
-        <button class="nav-grad-btn btn-title-shop" data-tab="titles" onclick="switchTab('titles')">👑 11. 칭호샵</button>
+      <nav class="nav-grad-list">
+        <button class="nav-grad-btn active" data-tab="gacha" onclick="switchTab('gacha')">✨ 카드 뽑기</button>
+        <button class="nav-grad-btn" data-tab="deck" onclick="switchTab('deck')">📚 나의 카드덱</button>
+        <button class="nav-grad-btn" data-tab="upgrade" onclick="switchTab('upgrade')">⚒️ 카드 강화</button>
+        <button class="nav-grad-btn" data-tab="shop" onclick="switchTab('shop')">🧪 행운 포션 상점</button>
+        <button class="nav-grad-btn" data-tab="titles" onclick="switchTab('titles')">👑 명예 칭호샵 (10종)</button>
+        <button class="nav-grad-btn" data-tab="attend" onclick="switchTab('attend')">📅 출석체크</button>
+        <button class="nav-grad-btn" data-tab="battle" onclick="switchTab('battle')">⚔️ 1vs1 / 팀 배틀</button>
+        <button class="nav-grad-btn" data-tab="minigame" onclick="switchTab('minigame')">🎮 미니게임 아케이드</button>
+        <button class="nav-grad-btn" data-tab="mvp" onclick="switchTab('mvp')">🏆 MVP 투표하기</button>
+        <button class="nav-grad-btn" data-tab="quiz" onclick="switchTab('quiz')">🧠 우리반 퀴즈</button>
+        <button class="nav-grad-btn" data-tab="voice" onclick="switchTab('voice')">💌 마음의 소리</button>
       </nav>
     </aside>
 
-    <section class="main-stage">
-      <div class="central-balance-banner">
-        <div id="centerStudentTitle" class="cb-name">1번 강민서</div>
-        <div class="cb-amount">
-          <span>🪙 보유 블랙칩:</span>
-          <span id="centerChipCount" style="color:#d97706;">50,000</span>
-          <span>블랙칩</span>
+    <section>
+      <div class="chip-banner">
+        <div>
+          <div id="centerStudentTitle" style="font-size:14px;font-weight:800;color:#c7d2fe;">계정</div>
+          <div style="font-size:24px;font-weight:900;margin-top:2px;">🪙 <span id="centerChipCount">0</span> 블랙칩</div>
         </div>
-        <div id="centerLuckBuff" class="cb-buff">🍀 현재 적용 버프: 기본 확률 (1x)</div>
+        <div id="centerLuckBuff" style="background:rgba(255,255,255,0.14);padding:8px 14px;border-radius:12px;font-size:12px;font-weight:800;">
+          🍀 현재 적용 버프: 기본 확률 (1x)
+        </div>
       </div>
 
       <!-- 1. 카드 뽑기 -->
       <div id="tab-gacha" class="panel-card">
-        <div class="panel-title">🎴 입체 홀로그램 카드 뽑기</div>
-        <div class="panel-sub">1회 뽑기 비용: <b>5,000 블랙칩</b> · 5성 이상 초희귀 확률 조정 적용</div>
+        <div class="panel-title">✨ 캐릭터 카드 뽑기</div>
+        <div class="panel-sub">1회 <b>5,000 블랙칩</b>을 소모해 ★1 ~ ★10 캐릭터 카드를 획득합니다.</div>
 
-        <div id="gachaStage" style="text-align:center;padding:12px 0;">
-          <div class="holo-card-wrap">
+        <div style="text-align:center;">
+          <div class="holo-stage">
             <div id="gachaPreviewCard" class="holo-card anim-float" style="background:linear-gradient(135deg,#334155,#0f172a);">
               <div class="holo-glare"></div>
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -577,7 +610,16 @@
         <div class="shop-grid" id="shopGrid"></div>
       </div>
 
-      <!-- 5. 출석체크 -->
+      <!-- 5. 칭호샵 (10종) -->
+      <div id="tab-titles" class="panel-card" style="display:none;">
+        <div class="panel-title">👑 명예 칭호샵 (10종)</div>
+        <div class="panel-sub">
+          최소 <b>550,000 블랙칩</b>부터 구매 가능한 명예 칭호 10종입니다. 구매한 칭호는 언제든 클릭해 장착/변경할 수 있습니다!
+        </div>
+        <div id="titleShopGrid" class="title-shop-grid"></div>
+      </div>
+
+      <!-- 6. 출석체크 -->
       <div id="tab-attend" class="panel-card" style="display:none;">
         <div class="panel-title">📅 일일 출석체크</div>
         <div class="panel-sub">기준 시각: <b>2026년 11월 28일 오전 12:00</b> 이후 24시간마다 하루 1회 출석 보상(<b>5,000 블랙칩</b>) 지급</div>
@@ -591,7 +633,7 @@
         </div>
       </div>
 
-      <!-- 6. 1vs1 배틀 -->
+      <!-- 7. 1vs1 / 팀 배틀 -->
       <div id="tab-battle" class="panel-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
@@ -636,7 +678,7 @@
         </div>
       </div>
 
-      <!-- 7. 그외 게임 -->
+      <!-- 8. 미니게임 -->
       <div id="tab-minigame" class="panel-card" style="display:none;">
         <div class="panel-title">🎮 우리반 미니게임 아케이드</div>
         <div class="panel-sub">오목, 체스, 업다운 숫자 맞추기, 반응속도 챌린지를 즐겨보세요!</div>
@@ -681,7 +723,7 @@
         </div>
       </div>
 
-      <!-- 8. MVP 투표하기 -->
+      <!-- 9. MVP 투표하기 -->
       <div id="tab-mvp" class="panel-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -696,7 +738,14 @@
         <div id="mvpVoteGrid" class="mvp-grid"></div>
       </div>
 
-      <!-- 9. 마음의소리 -->
+      <!-- 10. 퀴즈 -->
+      <div id="tab-quiz" class="panel-card" style="display:none;">
+        <div class="panel-title">🧠 우리반 퀴즈 챌린지 (정답 시 +5,000 블랙칩)</div>
+        <div class="panel-sub">선생님 또는 개발자가 출제한 퀴즈를 맞히면 <b>5,000 블랙칩</b>을 즉시 받습니다! (퀴즈당 1회 보상)</div>
+        <div id="quizListContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+      <!-- 11. 마음의소리 -->
       <div id="tab-voice" class="panel-card" style="display:none;">
         <div class="panel-title">💌 마음의 소리 (개발자 4번 김로준에게 전달)</div>
         <div class="panel-sub">게임 개선 아이디어, 버그 제보, 건의사항을 남기면 개발자(4. 김로준)에게 실시간 전달됩니다.</div>
@@ -705,22 +754,6 @@
           📨 4. 김로준 개발자에게 보내기
         </button>
         <div id="myVoiceSentList" style="margin-top:18px;font-size:13px;"></div>
-      </div>
-
-      <!-- 10. 퀴즈 -->
-      <div id="tab-quiz" class="panel-card" style="display:none;">
-        <div class="panel-title">🧠 우리반 퀴즈 챌린지 (정답 시 +5,000 블랙칩)</div>
-        <div class="panel-sub">선생님 또는 개발자가 출제한 퀴즈를 맞히면 <b>5,000 블랙칩</b>을 즉시 받습니다! (퀴즈당 1회 보상)</div>
-        <div id="quizListContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
-      </div>
-
-      <!-- 11. 칭호샵 (10종, 최소 50만 블랙칩 이상) -->
-      <div id="tab-titles" class="panel-card" style="display:none;">
-        <div class="panel-title">👑 명예 칭호샵 (10종)</div>
-        <div class="panel-sub">
-          최소 <b>550,000 블랙칩</b>부터 구매 가능한 명예 칭호 10종입니다. 구매한 칭호는 언제든 클릭해 장착/변경할 수 있습니다!
-        </div>
-        <div id="titleShopGrid" class="title-shop-grid"></div>
       </div>
     </section>
   </main>
@@ -731,7 +764,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
           <div class="panel-title">👩‍🏫 선생님(0. 지현쌤) 관리자 콘솔</div>
-          <div class="panel-sub" style="margin-bottom:0;">전 계정 블랙칩 지급/차감, 공지 올리기(0. 지현쌤에 공지), 퀴즈 출제, MVP 정산을 관리합니다.</div>
+          <div class="panel-sub" style="margin-bottom:0;">학생 비밀번호 관리 · 블랙칩 지급/차감 · 공지 올리기(0. 지현쌤에 공지) · 퀴즈 출제 · MVP 정산</div>
         </div>
         <button onclick="exitAdminPanel()" style="background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-weight:800;">화면으로 돌아가기</button>
       </div>
@@ -773,7 +806,8 @@
     </div>
 
     <div class="panel-card">
-      <div class="panel-title">📋 전체 계정 현황</div>
+      <div class="panel-title">🔐 전체 계정 및 학생 비밀번호 관리</div>
+      <div class="panel-sub">각 학생의 현재 비밀번호를 확인하고, 새 비밀번호를 직접 입력해 저장하거나 000000으로 초기화할 수 있습니다.</div>
       <div style="overflow-x:auto;margin-top:10px;">
         <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
           <thead>
@@ -782,8 +816,9 @@
               <th style="padding:10px;">이름</th>
               <th style="padding:10px;">칭호</th>
               <th style="padding:10px;">보유 블랙칩</th>
-              <th style="padding:10px;">대표 카드</th>
-              <th style="padding:10px;">관리</th>
+              <th style="padding:10px;">현재 비번</th>
+              <th style="padding:10px;">새 비번 변경</th>
+              <th style="padding:10px;">초기화</th>
             </tr>
           </thead>
           <tbody id="teacherStudentTable"></tbody>
@@ -814,7 +849,7 @@
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.3 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.4 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
         <button id="toggleShutdownBtn" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
@@ -856,26 +891,10 @@
     <div class="modal-box" style="max-width:380px;text-align:center;">
       <div id="loginModalTitle" style="font-size:20px;font-weight:900;margin-bottom:6px;">로그인</div>
       <p style="font-size:13px;color:#64748b;margin-bottom:14px;">비밀번호를 입력하세요 (초기 비밀번호: 000000)</p>
-      <input id="loginPwInput" type="password" maxlength="12" style="width:100%;text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:14px;" placeholder="••••••" />
+      <input id="loginPwInput" type="password" maxlength="20" style="width:100%;text-align:center;font-size:18px;letter-spacing:3px;margin-bottom:14px;" placeholder="••••••" />
       <div style="display:flex;gap:8px;">
         <button onclick="closeModal('loginModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">취소</button>
         <button onclick="submitStudentLogin()" style="flex:1;background:#4f46e5;color:#fff;padding:12px;border-radius:12px;font-weight:800;">접속하기</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 초기 비밀번호 설정 / 변경 모달 -->
-  <div id="changePwModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:400px;text-align:center;">
-      <div style="font-size:38px;margin-bottom:6px;">🔐</div>
-      <div id="changePwHeading" style="font-size:20px;font-weight:900;color:#b91c1c;margin-bottom:6px;">초기 비밀번호를 재설정해 주세요!</div>
-      <p id="changePwDesc" style="font-size:13px;color:#475569;margin-bottom:14px;">
-        초기 비밀번호(000000) 상태입니다.<br>나만의 새 비밀번호(4자 이상)를 설정해 주세요!
-      </p>
-      <input id="newPwInput" type="password" maxlength="12" style="width:100%;text-align:center;font-size:16px;margin-bottom:14px;" placeholder="새 비밀번호 입력 (4자 이상)" />
-      <div style="display:flex;gap:8px;">
-        <button id="skipPwBtn" onclick="closeModal('changePwModal')" style="flex:1;background:#e2e8f0;padding:12px;border-radius:12px;font-weight:800;">나중에</button>
-        <button onclick="saveNewPassword()" style="flex:1;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:800;">비밀번호 저장</button>
       </div>
     </div>
   </div>
@@ -959,8 +978,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v22_fb';
-    const DB_PATH = 'class1_blackchip_arena_v22_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v23_fb';
+    const DB_PATH = 'class1_blackchip_arena_v23_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -982,18 +1001,18 @@
       4: '개발자 | Developer'
     };
 
-    // 칭호샵 10종 (최종 칭호 제외, 모두 500,000 블랙칩 이상)
+    // 지정 칭호 10종
     const TITLE_SHOP_ITEMS = [
-      { id: 't_01', name: '성실한 나리인', price: 550000, icon: '🌱', desc: '매일 성실하게 참여하는 우리반의 첫 번째 명예 칭호' },
-      { id: 't_02', name: '블랙칩 수집가', price: 850000, icon: '🪙', desc: '블랙칩을 꾸준히 모아온 알뜰한 자산가의 상징' },
-      { id: 't_03', name: '카드 마스터', price: 1250000, icon: '🃏', desc: '수많은 카드를 모으고 조합하는 전략가' },
-      { id: 't_04', name: '행운의 수호자', price: 1800000, icon: '🍀', desc: '뽑기와 강화의 기운을 끌어당기는 행운아' },
-      { id: 't_05', name: '아레나 결투사', price: 2400000, icon: '⚔️', desc: '1vs1 배틀에서 단련된 용맹한 투사' },
-      { id: 't_06', name: '전설의 사냥꾼', price: 3300000, icon: '🐉', desc: '초희귀 카드를 향해 나아가는 개척자' },
-      { id: 't_07', name: '미니게임 제왕', price: 4500000, icon: '🎮', desc: '오목·체스·두뇌 게임을 섭렵한 승부사' },
-      { id: 't_08', name: '나리반의 수호신', price: 5900000, icon: '🛡️', desc: '반 전체에 믿음직한 존재감을 남기는 칭호' },
-      { id: 't_09', name: '천공의 지배자', price: 7300000, icon: '👑', desc: '높은 경지에 오른 자만 달 수 있는 위엄' },
-      { id: 't_10', name: '신화적 대현자', price: 8800000, icon: '✨', desc: '깊은 내공과 명성을 겸비한 최상위 칭호' }
+      { id: 't_01', name: '천상 꿰뚫림은 창', price: 550000, icon: '🔱', desc: '하늘의 경계를 꿰뚫는 날카로운 의지의 칭호' },
+      { id: 't_02', name: '그림자 군단장', price: 850000, icon: '🌑', desc: '어둠 속에서 군단을 이끄는 지휘관의 칭호' },
+      { id: 't_03', name: '창백한 사신', price: 1250000, icon: '💀', desc: '냉철한 승부사에게 주어지는 심판의 칭호' },
+      { id: 't_04', name: '기억을 삼키는 자', price: 1800000, icon: '🌀', desc: '시간과 기억의 파편을 거두는 탐구자의 칭호' },
+      { id: 't_05', name: '불멸의 검성', price: 2400000, icon: '⚔️', desc: '꺾이지 않는 검의 경지에 오른 자의 칭호' },
+      { id: 't_06', name: '공허의 설계자', price: 3300000, icon: '🌌', desc: '무한한 공허 위에 질서를 세우는 창조자 칭호' },
+      { id: 't_07', name: '붉은 달의 추적자', price: 4500000, icon: '🩸', desc: '붉은 보름달 아래 목표를 쫓는 사냥꾼 칭호' },
+      { id: 't_08', name: '신화를 부수자', price: 5900000, icon: '💥', desc: '기존의 한계를 깨뜨리는 돌파자의 칭호' },
+      { id: 't_09', name: '영겁의 파수꾼', price: 7300000, icon: '⏳', desc: '끝없는 세월을 지켜온 수호자의 칭호' },
+      { id: 't_10', name: '폭풍을 부르는 패왕', price: 8800000, icon: '⛈️', desc: '거센 폭풍과 함께 군림하는 최상위 패왕 칭호' }
     ];
 
     const TIER_META = [
@@ -1133,7 +1152,6 @@
           num: s.num,
           name: s.name,
           password: '000000',
-          pwChanged: false,
           chips: 50000,
           cards: { 'c_1_0': 1 },
           repCardId: 'c_1_0',
@@ -1151,14 +1169,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵 10종과 초기 비번 재설정 기능이 업데이트되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '신규 칭호 10종과 선생님 비밀번호 관리 기능이 적용되었습니다!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
-          { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵에서 가장 비싼 칭호의 가격은 얼마일까요? (숫자만)', answer: '8800000', solvedBy: [] }
+          { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.2 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.3 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1171,15 +1189,12 @@
         const merged = Object.assign({}, base.students[s.num], existing || {}, {
           num: s.num,
           name: s.name,
+          password: (existing && existing.password) ? String(existing.password) : '000000',
           cards: Object.assign({ 'c_1_0': 1 }, (existing && existing.cards) || {}),
           ownedTitles: Array.isArray(existing && existing.ownedTitles)
             ? existing.ownedTitles
             : (FIXED_TITLE_BY_NUM[s.num] ? [FIXED_TITLE_BY_NUM[s.num]] : [])
         });
-        // 비밀번호가 '000000'이면 무조건 초기 비밀번호 재설정 대상으로 취급
-        if (merged.password === '000000') {
-          merged.pwChanged = false;
-        }
         if (!merged.equippedTitle && FIXED_TITLE_BY_NUM[s.num]) {
           merged.equippedTitle = FIXED_TITLE_BY_NUM[s.num];
         }
@@ -1202,10 +1217,9 @@
       if (state.auditLogs.length > 150) state.auditLogs.pop();
     }
 
-    // 이전 버전 로컬키도 함께 확인해 데이터 호환
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v21_fb')
-      || localStorage.getItem('class1_blackchip_arena_v2_fb');
+      || localStorage.getItem('class1_blackchip_arena_v22_fb')
+      || localStorage.getItem('class1_blackchip_arena_v21_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
@@ -1223,12 +1237,7 @@
         fbRef.on('value', snap => {
           const val = snap.val();
           if (val) {
-            const incoming = normalizeState(val);
-            if (currentStudentNum !== null && state.students[currentStudentNum]?.pwChanged && state.students[currentStudentNum]?.password !== '000000') {
-              incoming.students[currentStudentNum].password = state.students[currentStudentNum].password;
-              incoming.students[currentStudentNum].pwChanged = true;
-            }
-            state = incoming;
+            state = normalizeState(val);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
           } else {
@@ -1351,42 +1360,8 @@
       document.getElementById('studentDashboard').style.display = 'grid';
       document.getElementById('logoutBtn').style.display = 'inline-flex';
 
-      const needsInitialPwReset = (st.password === '000000' || st.pwChanged !== true);
-      renderAll();
-
-      if (needsInitialPwReset) {
-        setTimeout(() => openChangePwModal(true), 60);
-      }
-
       addAuditLog(`${st.num}번 ${st.name} 로그인`);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (fbRef) fbRef.set(state).catch(() => {});
-    }
-
-    function openChangePwModal(forced) {
-      document.getElementById('newPwInput').value = '';
-      document.getElementById('changePwHeading').textContent = forced
-        ? '⚠️ 초기 비밀번호를 재설정해 주세요!'
-        : '🔐 비밀번호 변경';
-      document.getElementById('changePwDesc').innerHTML = forced
-        ? '초기 비밀번호(000000)는 다른 사람이 들어올 수 있습니다.<br>나만의 새 비밀번호(4자 이상)를 설정하세요!'
-        : '새로운 비밀번호(4자 이상)를 입력하세요.';
-      document.getElementById('skipPwBtn').style.display = forced ? 'none' : 'block';
-      openModal('changePwModal');
-      setTimeout(() => document.getElementById('newPwInput').focus(), 40);
-    }
-
-    function saveNewPassword() {
-      const npw = document.getElementById('newPwInput').value.trim();
-      if (npw.length < 4) { showToast('⚠️ 비밀번호는 4자리 이상으로 설정하세요.'); return; }
-      if (npw === '000000') { showToast('⚠️ 초기 비밀번호(000000) 외 다른 번호로 변경하세요.'); return; }
-      const st = state.students[currentStudentNum];
-      st.password = npw;
-      st.pwChanged = true;
-      addAuditLog(`${st.num}번 ${st.name} 비밀번호 재설정 완료`);
-      closeModal('changePwModal');
       saveState();
-      showToast('✅ 새 비밀번호가 저장되었습니다!');
     }
 
     function logout() {
@@ -1483,12 +1458,27 @@
       showToast('✅ 블랙칩 처리 완료!');
     }
 
-    function resetStudentPw(num) {
-      state.students[num].password = '000000';
-      state.students[num].pwChanged = false;
-      addAuditLog(`${num}번 비밀번호 초기화`);
+    function teacherSetStudentPw(num) {
+      const inp = document.getElementById(`teacherPwSet_${num}`);
+      const nextPw = (inp ? inp.value : '').trim();
+      if (!nextPw || nextPw.length < 4) {
+        showToast('⚠️ 새 비밀번호는 4자 이상 입력하세요.');
+        return;
+      }
+      const st = state.students[num];
+      st.password = nextPw;
+      if (inp) inp.value = '';
+      addAuditLog(`선생님 ${st.num}번 ${st.name} 비밀번호 변경 완료`);
       saveState();
-      showToast(`🔑 ${num}번 비밀번호가 000000으로 초기화되었습니다.`);
+      showToast(`🔐 ${st.num}번 ${st.name} 비밀번호가 [${nextPw}]로 변경되었습니다.`);
+    }
+
+    function resetStudentPw(num) {
+      const st = state.students[num];
+      st.password = '000000';
+      addAuditLog(`선생님 ${st.num}번 ${st.name} 비밀번호 초기화 (000000)`);
+      saveState();
+      showToast(`🔑 ${st.num}번 ${st.name} 비밀번호가 000000으로 초기화되었습니다.`);
     }
 
     function devAdjustChips(sign) {
@@ -2106,19 +2096,27 @@
         cardSel.innerHTML = ALL_CARDS.map(c => `<option value="${c.id}">[${c.star}성] ${c.name}</option>`).join('');
       }
 
+      // 선생님 전체 계정 및 비밀번호 관리 테이블
       const tBody = document.getElementById('teacherStudentTable');
       if (tBody) {
         tBody.innerHTML = STUDENT_ROSTER.map(s => {
           const st = state.students[s.num];
-          const rep = ALL_CARDS.find(c => c.id === st.repCardId) || ALL_CARDS[0];
           return `
             <tr style="border-bottom:1px solid #e2e8f0;">
               <td style="padding:10px;font-weight:800;">${s.num}번</td>
               <td style="padding:10px;font-weight:800;">${s.name}</td>
               <td style="padding:10px;color:#4f46e5;font-weight:800;">${getActiveTitle(st) || '-'}</td>
               <td style="padding:10px;color:#d97706;font-weight:900;">${st.chips.toLocaleString()} 블랙칩</td>
-              <td style="padding:10px;">${rep.icon} ${rep.name} (${rep.star}성)</td>
-              <td style="padding:10px;"><button onclick="resetStudentPw(${s.num})" style="background:#f1f5f9;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:700;">비번 000000</button></td>
+              <td style="padding:10px;font-family:monospace;font-weight:800;color:#0f172a;">${st.password}</td>
+              <td style="padding:10px;">
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input id="teacherPwSet_${s.num}" type="text" placeholder="새 비번" style="width:105px;padding:6px 8px;font-size:12px;" />
+                  <button onclick="teacherSetStudentPw(${s.num})" style="background:#4f46e5;color:#fff;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:800;">저장</button>
+                </div>
+              </td>
+              <td style="padding:10px;">
+                <button onclick="resetStudentPw(${s.num})" style="background:#f1f5f9;padding:6px 9px;border-radius:8px;font-size:11px;font-weight:700;">000000</button>
+              </td>
             </tr>
           `;
         }).join('');
