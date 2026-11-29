@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리반 블랙칩 카드 아레나 (실시간 DB)</title>
+  <title>우리반 블랙칩 카드 아레나 (Firebase 실시간 연동)</title>
   <style>
     :root {
       --bg-main: #f3f5f9;
@@ -457,7 +457,7 @@
   <header class="top-header">
     <div class="brand">
       <span>🃏 우리반 블랙칩 카드 아레나</span>
-      <span id="syncStatusBadge" class="sync-badge sync-local">로컬 저장 모드</span>
+      <span id="syncStatusBadge" class="sync-badge sync-local">연결 확인 중...</span>
     </div>
     <div class="header-controls">
       <button id="bgmToggleBtn" class="pill-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
@@ -783,29 +783,29 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase Realtime Database SDK (Compat) -->
+  <!-- Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
   <script>
     // ==========================================
-    // 0. Firebase 설정 (본인 프로젝트 값 입력 시 실시간 동기화 활성)
+    // 복사해주신 Firebase 설정값 적용 완료
     // ==========================================
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyAobwvslY9ylNH7z85tTtOATllsFA0VNFU",
+      authDomain: "class1-12529.firebaseapp.com",
+      databaseURL: "https://class1-12529-default-rtdb.firebaseio.com",
+      projectId: "class1-12529",
+      storageBucket: "class1-12529.firebasestorage.app",
+      messagingSenderId: "876583821028",
+      appId: "1:876583821028:web:e6d75fe5f0ef74a9d7d6f1",
+      measurementId: "G-ZGQ6N2013F"
     };
 
-    const STORAGE_KEY = 'class6_blackchip_arena_v3';
-    const DB_PATH = 'class6_blackchip_arena_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_fb_v1';
+    const DB_PATH = 'class1_blackchip_arena_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
-    // 1번 강민서 ~ 25번 허예은 + 맨 마지막 0번 지현쌤 추가
     const STUDENT_ROSTER = [
       { num: 1, name: '강민서' }, { num: 2, name: '강서준' }, { num: 4, name: '김로준' },
       { num: 5, name: '김온유' }, { num: 6, name: '김한비' }, { num: 7, name: '문건우' },
@@ -958,42 +958,45 @@
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
-    let fbDb = null;
+    let fbRef = null;
     let isRemoteUpdating = false;
 
-    // Firebase 실시간 DB 연결 초기화
     function initFirebaseSync() {
       const badge = document.getElementById('syncStatusBadge');
-      const hasConfig = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
-      if (!hasConfig || typeof firebase === 'undefined') {
-        badge.textContent = '로컬 저장 모드';
-        badge.className = 'sync-badge sync-local';
-        return;
-      }
       try {
         if (!firebase.apps.length) {
           firebase.initializeApp(FIREBASE_CONFIG);
         }
-        fbDb = firebase.database().ref(DB_PATH);
-        badge.textContent = '🟢 Firebase 실시간 동기화';
+        fbRef = firebase.database().ref(DB_PATH);
+        badge.textContent = '🟢 Firebase 실시간 연결됨';
         badge.className = 'sync-badge sync-live';
 
-        fbDb.on('value', snap => {
+        fbRef.on('value', snap => {
           const val = snap.val();
           isRemoteUpdating = true;
           if (val) {
             state = normalizeState(val);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           } else {
-            fbDb.set(state);
+            fbRef.set(state);
           }
           renderAll();
           if (document.getElementById('teacherPanel').style.display === 'block') {
             renderTeacherPanel();
           }
+          if (document.getElementById('vaultOpenView').style.display === 'block') {
+            document.getElementById('vaultBalanceText').textContent = `${state.vaultChips.toLocaleString()} 블랙칩`;
+            document.getElementById('vaultLogsList').innerHTML = state.vaultLogs.length
+              ? state.vaultLogs.map(l => `<div>• ${l}</div>`).join('')
+              : '<div style="color:#94a3b8;">아직 입금 내역이 없습니다.</div>';
+          }
           isRemoteUpdating = false;
+        }, err => {
+          badge.textContent = '⚠️ DB 규칙 확인 필요';
+          badge.className = 'sync-badge sync-local';
+          showToast('⚠️ Firebase 규칙(.read/.write)을 true로 설정해 주세요.');
         });
-      } catch (err) {
+      } catch (e) {
         badge.textContent = '로컬 저장 모드';
         badge.className = 'sync-badge sync-local';
       }
@@ -1001,8 +1004,8 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (fbDb && !isRemoteUpdating) {
-        fbDb.set(state);
+      if (fbRef && !isRemoteUpdating) {
+        fbRef.set(state);
       }
       renderAll();
     }
@@ -1022,7 +1025,6 @@
       el._timer = setTimeout(() => { el.style.display = 'none'; }, 2600);
     }
 
-    // BGM & 효과음
     let audioCtx = null;
     let bgmPlaying = false;
     let bgmInterval = null;
@@ -1071,7 +1073,6 @@
       }
     }
 
-    // 로그인 & 관리자
     function renderRoster() {
       const grid = document.getElementById('rosterGrid');
       grid.innerHTML = STUDENT_ROSTER.map(s => {
@@ -1141,7 +1142,7 @@
       st.pwChanged = true;
       saveState();
       closeModal('changePwModal');
-      showToast('✅ 새 비밀번호가 안전하게 저장되었습니다!');
+      showToast('✅ 새 비밀번호가 저장되었습니다!');
     }
 
     function logout() {
@@ -1183,8 +1184,10 @@
 
     function renderTeacherPanel() {
       const sel = document.getElementById('teacherTargetSelect');
+      const prevVal = sel.value;
       sel.innerHTML = `<option value="ALL">🌟 전체 일괄 (25명)</option>` +
         STUDENT_ROSTER.map(s => `<option value="${s.num}">${s.num}번 ${s.name}</option>`).join('');
+      if (prevVal) sel.value = prevVal;
 
       const tbody = document.getElementById('teacherStudentTable');
       tbody.innerHTML = STUDENT_ROSTER.map(s => {
@@ -1276,7 +1279,6 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // 뽑기 · 덱 · 강화 · 상점 · 출석
     function switchTab(tabName) {
       document.querySelectorAll('.nav-grad-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       ['gacha', 'deck', 'upgrade', 'shop', 'attend', 'battle', 'minigame'].forEach(t => {
@@ -1415,7 +1417,6 @@
       showToast('📅 출석체크 완료! +5,000 블랙칩이 지급되었습니다!');
     }
 
-    // 1vs1 / 2vs2 배틀
     function syncBattleDay(st) {
       const today = getDayIndex();
       if (st.battleDay !== today) {
@@ -1527,7 +1528,6 @@
       updateBattleUI();
     }
 
-    // 오목 & 체스
     let gomokuGrid = [];
     let gomokuTurn = 1;
     let gomokuOver = false;
@@ -1662,7 +1662,6 @@
       renderChess();
     }
 
-    // 전체 화면 동기화
     function renderAll() {
       if (state.notices.length > 0) {
         document.getElementById('globalNoticeText').textContent = state.notices[0].text;
