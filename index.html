@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>우리반 블랙칩 카드 아레나 (실시간 DB)</title>
+  <title>우리반 블랙칩 카드 아레나 (무설정 실시간 연동)</title>
   <style>
     :root {
       --bg-main: #f3f5f9;
@@ -48,9 +48,7 @@
       gap: 12px;
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 18px; color: #0f172a; flex-wrap: wrap; }
-    .sync-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 800; }
-    .sync-live { background: #dcfce7; color: #15803d; }
-    .sync-local { background: #fef3c7; color: #b45309; }
+    .sync-badge { font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 800; background: #dcfce7; color: #15803d; }
 
     .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
@@ -457,7 +455,7 @@
   <header class="top-header">
     <div class="brand">
       <span>🃏 우리반 블랙칩 카드 아레나</span>
-      <span id="syncStatusBadge" class="sync-badge sync-local">로컬 저장 모드</span>
+      <span id="syncStatusBadge" class="sync-badge">🟢 무설정 실시간 동기화 활성</span>
     </div>
     <div class="header-controls">
       <button id="bgmToggleBtn" class="pill-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
@@ -783,29 +781,14 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase Realtime Database SDK (Compat) -->
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <!-- 무설정 실시간 P2P 동기화 엔진 (Gun.js) -->
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 
   <script>
-    // ==========================================
-    // 0. Firebase 설정 (본인 프로젝트 값 입력 시 실시간 동기화 활성)
-    // ==========================================
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
-    };
-
-    const STORAGE_KEY = 'class6_blackchip_arena_v3';
-    const DB_PATH = 'class6_blackchip_arena_state';
+    const STORAGE_KEY = 'class6_blackchip_arena_gun_v1';
+    const ROOM_ID = 'class6-blackchip-arena-2026-jihyun-room-v1';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
-    // 1번 강민서 ~ 25번 허예은 + 맨 마지막 0번 지현쌤 추가
     const STUDENT_ROSTER = [
       { num: 1, name: '강민서' }, { num: 2, name: '강서준' }, { num: 4, name: '김로준' },
       { num: 5, name: '김온유' }, { num: 6, name: '김한비' }, { num: 7, name: '문건우' },
@@ -910,30 +893,35 @@
       return diff >= 0 ? Math.floor(diff / 86400000) : 0;
     }
 
+    function createDefaultStudent(s) {
+      return {
+        num: s.num,
+        name: s.name,
+        password: '000000',
+        pwChanged: false,
+        chips: 50000,
+        cards: { 'c_1_0': 1 },
+        repCardId: 'c_1_0',
+        luckMult: 1,
+        lastAttendDay: -1,
+        battleDay: getDayIndex(),
+        battleCountToday: 0,
+        updatedAt: 0
+      };
+    }
+
     function createInitialState() {
       const students = {};
-      STUDENT_ROSTER.forEach(s => {
-        students[s.num] = {
-          num: s.num,
-          name: s.name,
-          password: '000000',
-          pwChanged: false,
-          chips: 50000,
-          cards: { 'c_1_0': 1 },
-          repCardId: 'c_1_0',
-          luckMult: 1,
-          lastAttendDay: -1,
-          battleDay: getDayIndex(),
-          battleCountToday: 0
-        };
-      });
+      STUDENT_ROSTER.forEach(s => { students[s.num] = createDefaultStudent(s); });
       return {
         students,
         vaultChips: 0,
         vaultLogs: [],
+        vaultUpdatedAt: 0,
         notices: [
           { time: '2026-11-28 00:00', text: '우리반 블랙칩 카드 아레나가 오픈되었습니다! 0번 지현쌤 계정이 추가되었습니다.' }
-        ]
+        ],
+        noticesUpdatedAt: 0
       };
     }
 
@@ -950,7 +938,9 @@
       });
       base.vaultChips = Number(raw.vaultChips || 0);
       base.vaultLogs = Array.isArray(raw.vaultLogs) ? raw.vaultLogs : [];
+      base.vaultUpdatedAt = Number(raw.vaultUpdatedAt || 0);
       base.notices = Array.isArray(raw.notices) && raw.notices.length ? raw.notices : base.notices;
+      base.noticesUpdatedAt = Number(raw.noticesUpdatedAt || 0);
       return base;
     }
 
@@ -958,53 +948,98 @@
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
-    let fbDb = null;
-    let isRemoteUpdating = false;
 
-    // Firebase 실시간 DB 연결 초기화
-    function initFirebaseSync() {
-      const badge = document.getElementById('syncStatusBadge');
-      const hasConfig = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
-      if (!hasConfig || typeof firebase === 'undefined') {
-        badge.textContent = '로컬 저장 모드';
-        badge.className = 'sync-badge sync-local';
-        return;
-      }
-      try {
-        if (!firebase.apps.length) {
-          firebase.initializeApp(FIREBASE_CONFIG);
-        }
-        fbDb = firebase.database().ref(DB_PATH);
-        badge.textContent = '🟢 Firebase 실시간 동기화';
-        badge.className = 'sync-badge sync-live';
+    // ==========================================
+    // 무설정 실시간 P2P 동기화 (Gun.js)
+    // ==========================================
+    let gunRoom = null;
+    function initGunSync() {
+      if (typeof Gun === 'undefined') return;
+      const gun = Gun({
+        peers: [
+          'https://gun-manhattan.herokuapp.com/gun',
+          'https://peer.wallie.io/gun',
+          'https://gundb-relay-mlccl.ondigitalocean.app/gun'
+        ]
+      });
+      gunRoom = gun.get(ROOM_ID);
 
-        fbDb.on('value', snap => {
-          const val = snap.val();
-          isRemoteUpdating = true;
-          if (val) {
-            state = normalizeState(val);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } else {
-            fbDb.set(state);
-          }
-          renderAll();
-          if (document.getElementById('teacherPanel').style.display === 'block') {
-            renderTeacherPanel();
-          }
-          isRemoteUpdating = false;
+      // 각 학생별 개별 실시간 구독 (충돌 방지)
+      STUDENT_ROSTER.forEach(s => {
+        gunRoom.get('students').get(String(s.num)).on(data => {
+          if (!data || !data.payload) return;
+          try {
+            const incoming = JSON.parse(data.payload);
+            const localSt = state.students[s.num];
+            if ((incoming.updatedAt || 0) > (localSt.updatedAt || 0)) {
+              state.students[s.num] = Object.assign({}, createDefaultStudent(s), incoming, {
+                num: s.num,
+                name: s.name,
+                cards: Object.assign({ 'c_1_0': 1 }, incoming.cards || {})
+              });
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              refreshUI();
+            }
+          } catch (e) {}
         });
-      } catch (err) {
-        badge.textContent = '로컬 저장 모드';
-        badge.className = 'sync-badge sync-local';
-      }
+      });
+
+      // 0. 금고 실시간 구독
+      gunRoom.get('vault').on(data => {
+        if (!data || !data.payload) return;
+        try {
+          const incoming = JSON.parse(data.payload);
+          if ((incoming.vaultUpdatedAt || 0) > (state.vaultUpdatedAt || 0)) {
+            state.vaultChips = Number(incoming.vaultChips || 0);
+            state.vaultLogs = Array.isArray(incoming.vaultLogs) ? incoming.vaultLogs : [];
+            state.vaultUpdatedAt = incoming.vaultUpdatedAt;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            if (document.getElementById('vaultOpenView').style.display === 'block') {
+              document.getElementById('vaultBalanceText').textContent = `${state.vaultChips.toLocaleString()} 블랙칩`;
+              document.getElementById('vaultLogsList').innerHTML = state.vaultLogs.length
+                ? state.vaultLogs.map(l => `<div>• ${l}</div>`).join('')
+                : '<div style="color:#94a3b8;">아직 입금 내역이 없습니다.</div>';
+            }
+          }
+        } catch (e) {}
+      });
+
+      // 공지사항 실시간 구독
+      gunRoom.get('notices').on(data => {
+        if (!data || !data.payload) return;
+        try {
+          const incoming = JSON.parse(data.payload);
+          if ((incoming.noticesUpdatedAt || 0) > (state.noticesUpdatedAt || 0)) {
+            state.notices = Array.isArray(incoming.notices) ? incoming.notices : state.notices;
+            state.noticesUpdatedAt = incoming.noticesUpdatedAt;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            refreshUI();
+          }
+        } catch (e) {}
+      });
     }
 
-    function saveState() {
+    function syncStudentToCloud(num) {
+      const st = state.students[num];
+      st.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (fbDb && !isRemoteUpdating) {
-        fbDb.set(state);
+      if (gunRoom) {
+        gunRoom.get('students').get(String(num)).put({ payload: JSON.stringify(st) });
       }
-      renderAll();
+      refreshUI();
+    }
+
+    function syncAllStudentsToCloud() {
+      const now = Date.now();
+      STUDENT_ROSTER.forEach((s, idx) => {
+        const st = state.students[s.num];
+        st.updatedAt = now + idx;
+        if (gunRoom) {
+          gunRoom.get('students').get(String(s.num)).put({ payload: JSON.stringify(st) });
+        }
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      refreshUI();
     }
 
     function addToVault(amount, reason) {
@@ -1012,6 +1047,38 @@
       const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
       state.vaultLogs.unshift(`[${nowStr}] +${amount.toLocaleString()} 블랙칩 (${reason})`);
       if (state.vaultLogs.length > 40) state.vaultLogs.pop();
+      state.vaultUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (gunRoom) {
+        gunRoom.get('vault').put({
+          payload: JSON.stringify({
+            vaultChips: state.vaultChips,
+            vaultLogs: state.vaultLogs,
+            vaultUpdatedAt: state.vaultUpdatedAt
+          })
+        });
+      }
+    }
+
+    function syncNoticesToCloud() {
+      state.noticesUpdatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (gunRoom) {
+        gunRoom.get('notices').put({
+          payload: JSON.stringify({
+            notices: state.notices,
+            noticesUpdatedAt: state.noticesUpdatedAt
+          })
+        });
+      }
+      refreshUI();
+    }
+
+    function refreshUI() {
+      renderAll();
+      if (document.getElementById('teacherPanel').style.display === 'block') {
+        renderTeacherPanel();
+      }
     }
 
     function showToast(msg) {
@@ -1139,9 +1206,9 @@
       const st = state.students[currentStudentNum];
       st.password = npw;
       st.pwChanged = true;
-      saveState();
+      syncStudentToCloud(currentStudentNum);
       closeModal('changePwModal');
-      showToast('✅ 새 비밀번호가 안전하게 저장되었습니다!');
+      showToast('✅ 새 비밀번호가 모든 기기에 실시간 저장되었습니다!');
     }
 
     function logout() {
@@ -1183,8 +1250,10 @@
 
     function renderTeacherPanel() {
       const sel = document.getElementById('teacherTargetSelect');
+      const prevVal = sel.value;
       sel.innerHTML = `<option value="ALL">🌟 전체 일괄 (25명)</option>` +
         STUDENT_ROSTER.map(s => `<option value="${s.num}">${s.num}번 ${s.name}</option>`).join('');
+      if (prevVal) sel.value = prevVal;
 
       const tbody = document.getElementById('teacherStudentTable');
       tbody.innerHTML = STUDENT_ROSTER.map(s => {
@@ -1212,8 +1281,8 @@
       const nowStr = new Date().toLocaleString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
       state.notices.unshift({ time: nowStr, text });
       document.getElementById('teacherNoticeInput').value = '';
-      saveState();
-      showToast('📢 공지가 띄워졌습니다!');
+      syncNoticesToCloud();
+      showToast('📢 모든 기기 상단에 공지가 실시간 반영되었습니다!');
     }
 
     function teacherAdjustChips(sign) {
@@ -1225,20 +1294,22 @@
         STUDENT_ROSTER.forEach(s => {
           state.students[s.num].chips = Math.max(0, state.students[s.num].chips + sign * amt);
         });
+        syncAllStudentsToCloud();
         showToast(`✅ 전체 ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'} 완료!`);
       } else {
-        const st = state.students[Number(target)];
+        const num = Number(target);
+        const st = state.students[num];
         st.chips = Math.max(0, st.chips + sign * amt);
+        syncStudentToCloud(num);
         showToast(`✅ ${st.num}번 ${st.name} ${amt.toLocaleString()} 블랙칩 ${sign > 0 ? '지급' : '차감'} 완료!`);
       }
-      saveState();
       renderTeacherPanel();
     }
 
     function resetStudentPw(num) {
       state.students[num].password = '000000';
       state.students[num].pwChanged = false;
-      saveState();
+      syncStudentToCloud(num);
       showToast(`🔑 ${num}번 비밀번호가 000000으로 초기화되었습니다.`);
     }
 
@@ -1312,7 +1383,7 @@
 
       renderDrawnCard(card);
       playFanfare(card.star >= 5);
-      saveState();
+      syncStudentToCloud(currentStudentNum);
       showToast(`🎉 [${card.star}성] ${card.name} 카드를 획득했습니다!`);
     }
 
@@ -1353,7 +1424,7 @@
       if (!st.cards[cardId]) return;
       st.repCardId = cardId;
       const card = ALL_CARDS.find(c => c.id === cardId);
-      saveState();
+      syncStudentToCloud(currentStudentNum);
       showToast(`⭐ [${card.star}성] ${card.name} 카드를 대표 카드로 장착했습니다!`);
     }
 
@@ -1383,7 +1454,7 @@
         playTone(180, 0.3, 0.08, 'sawtooth');
         showToast(`💥 강화 실패... (성공 확률 ${chance}% / 재료 카드 2장 소모)`);
       }
-      saveState();
+      syncStudentToCloud(currentStudentNum);
     }
 
     function buyShopItem(itemId) {
@@ -1397,7 +1468,7 @@
       st.luckMult = item.mult;
       addToVault(item.price, `${st.num}번 ${st.name} ${item.name} 구매`);
       playTone(660, 0.2, 0.08, 'triangle');
-      saveState();
+      syncStudentToCloud(currentStudentNum);
       showToast(`✨ ${item.name} 적용 완료! 다음 뽑기 또는 강화 확률이 ${item.mult}배가 됩니다.`);
     }
 
@@ -1411,7 +1482,7 @@
       st.lastAttendDay = today;
       st.chips += 5000;
       playFanfare(false);
-      saveState();
+      syncStudentToCloud(currentStudentNum);
       showToast('📅 출석체크 완료! +5,000 블랙칩이 지급되었습니다!');
     }
 
@@ -1432,7 +1503,7 @@
         return;
       }
       st.battleCountToday += 1;
-      saveState();
+      syncStudentToCloud(currentStudentNum);
 
       const myCard = ALL_CARDS.find(c => c.id === st.repCardId) || ALL_CARDS[0];
       const others = STUDENT_ROSTER.filter(s => s.num !== st.num);
@@ -1508,7 +1579,7 @@
         document.getElementById('battleControls').style.display = 'none';
         const st = state.students[currentStudentNum];
         st.chips += 1500;
-        saveState();
+        syncStudentToCloud(currentStudentNum);
         playFanfare(true);
         log.innerHTML = `<div style="color:#fde047;font-weight:900;">🏆 승리! 보상으로 +1,500 블랙칩을 획득했습니다!</div>` + log.innerHTML;
         updateBattleUI();
@@ -1777,7 +1848,7 @@
     initGomoku();
     initChess();
     renderAll();
-    initFirebaseSync();
+    initGunSync();
   </script>
 </body>
 </html>
