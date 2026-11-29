@@ -881,7 +881,7 @@
       <div class="panel-card">
         <div class="panel-title">🛑 서버 셧다운 (업데이트 전용)</div>
         <div class="panel-sub">활성화 시 일반 접속 화면이 업데이트 점검 화면으로 전환됩니다.</div>
-        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.4 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
+        <input id="shutdownReasonInput" type="text" placeholder="점검 사유 (예: v2.7 카드 업데이트 중)" style="width:100%;margin-bottom:10px;" />
         <button id="toggleShutdownBtn" onclick="toggleServerShutdown()" style="width:100%;background:#dc2626;color:#fff;padding:12px;border-radius:12px;font-weight:900;">
           🛑 서버 셧다운 켜기
         </button>
@@ -1010,8 +1010,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v26_fb';
-    const DB_PATH = 'class1_blackchip_arena_v26_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v27_fb';
+    const DB_PATH = 'class1_blackchip_arena_v27_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1201,14 +1201,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵과 1대1·2대2·AI 배틀 UI가 정상 표시되도록 수정되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: 'v27 완성본 적용 완료! 칭호샵, 1대1/2대2/AI 배틀, 실시간 동기화가 한 번에 정리되었습니다.' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.6 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v27 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1250,13 +1250,14 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v25_fb')
-      || localStorage.getItem('class1_blackchip_arena_v24_fb');
+      || localStorage.getItem('class1_blackchip_arena_v26_fb')
+      || localStorage.getItem('class1_blackchip_arena_v25_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
     let battleState = null;
     let fbRef = null;
+    let remoteSyncedOnce = false;
 
     function initFirebaseSync() {
       const badge = document.getElementById('syncStatusBadge');
@@ -1269,10 +1270,14 @@
         fbRef.on('value', snap => {
           const val = snap.val();
           if (val) {
+            remoteSyncedOnce = true;
             state = normalizeState(val);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             renderAll();
-          } else {
+            badge.textContent = '🟢 Firebase 실시간 동기화 중';
+            badge.className = 'sync-badge sync-live';
+          } else if (!remoteSyncedOnce) {
+            remoteSyncedOnce = true;
             fbRef.set(state).catch(() => {});
           }
         }, () => {
