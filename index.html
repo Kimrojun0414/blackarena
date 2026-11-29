@@ -665,7 +665,7 @@
       <div id="tab-battle" class="panel-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <div>
-            <div class="panel-title">⚔️ 아케이드 카드 배틀 (카드 성급별 AI 난이도 차등)</div>
+            <div class="panel-title">⚔️ 아케이드 카드 배틀 (1대1 · 2대2 · AI 매칭)</div>
             <div class="panel-sub" style="margin-bottom:0;">AI/친구 매칭 합산 <b>하루 최대 8회</b> · 승리 시 <b>+1,500 블랙칩</b></div>
           </div>
           <div id="battleLimitBadge" style="background:#fee2e2;color:#b91c1c;font-weight:900;padding:8px 14px;border-radius:12px;font-size:13px;">
@@ -673,36 +673,40 @@
           </div>
         </div>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
-          <button onclick="startBattle('ai')" style="flex:1;min-width:160px;background:#1e293b;color:#fff;padding:14px;border-radius:14px;font-weight:800;">🤖 AI 매칭 (성급별 난이도)</button>
-          <button onclick="startBattle('friend1')" style="flex:1;min-width:160px;background:#2563eb;color:#fff;padding:14px;border-radius:14px;font-weight:800;">🧑‍🤝‍🧑 친구 랜덤 매칭 (1대1)</button>
-          <button onclick="startBattle('friend2')" style="flex:1;min-width:160px;background:#7c3aed;color:#fff;padding:14px;border-radius:14px;font-weight:800;">👥 친구 팀 매칭 (2대2)</button>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:16px;">
+          <button type="button" onclick="startBattle('ai')" style="background:#1e293b;color:#fff;padding:14px;border-radius:14px;font-weight:900;font-size:13px;">🤖 AI 대전 (성급별 난이도)</button>
+          <button type="button" onclick="startBattle('friend1')" style="background:#2563eb;color:#fff;padding:14px;border-radius:14px;font-weight:900;font-size:13px;">🧑‍🤝‍🧑 1대1 랜덤 대전</button>
+          <button type="button" onclick="startBattle('friend2')" style="background:#7c3aed;color:#fff;padding:14px;border-radius:14px;font-weight:900;font-size:13px;">👥 2대2 팀 대전</button>
         </div>
 
-        <div id="battleArenaBox" class="arcade-arena" style="display:none;">
-          <div id="battleModeLabel" style="text-align:center;font-size:13px;color:#38bdf8;font-weight:800;margin-bottom:12px;">ARCADE BATTLE</div>
+        <div id="battleArenaBox" class="arcade-arena" style="display:block;">
+          <div id="battleModeLabel" style="text-align:center;font-size:13px;color:#38bdf8;font-weight:800;margin-bottom:12px;">
+            ⚔️ 위에서 AI 대전 / 1대1 대전 / 2대2 대전을 선택해 시작하세요!
+          </div>
           <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;">
             <div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:14px;">
-              <div id="p1Name" style="font-weight:900;font-size:15px;">나</div>
-              <div id="p1CardInfo" style="font-size:12px;color:#cbd5e1;">카드</div>
+              <div id="p1Name" style="font-weight:900;font-size:15px;">나 (대기 중)</div>
+              <div id="p1CardInfo" style="font-size:12px;color:#cbd5e1;">대표 카드</div>
               <div class="hp-bar-bg"><div id="p1HpBar" class="hp-bar-fill" style="width:100%;"></div></div>
-              <div id="p1HpText" style="font-size:11px;margin-top:4px;">HP 100/100</div>
+              <div id="p1HpText" style="font-size:11px;margin-top:4px;">HP -- / --</div>
             </div>
             <div style="font-size:24px;font-weight:900;color:#f59e0b;">VS</div>
             <div style="background:rgba(255,255,255,0.08);padding:12px;border-radius:14px;">
-              <div id="p2Name" style="font-weight:900;font-size:15px;">상대</div>
-              <div id="p2CardInfo" style="font-size:12px;color:#cbd5e1;">카드</div>
+              <div id="p2Name" style="font-weight:900;font-size:15px;">상대 (대기 중)</div>
+              <div id="p2CardInfo" style="font-size:12px;color:#cbd5e1;">상대 카드</div>
               <div class="hp-bar-bg"><div id="p2HpBar" class="hp-bar-fill" style="width:100%;"></div></div>
-              <div id="p2HpText" style="font-size:11px;margin-top:4px;">HP 100/100</div>
+              <div id="p2HpText" style="font-size:11px;margin-top:4px;">HP -- / --</div>
             </div>
           </div>
 
           <div id="battleControls" style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
-            <button onclick="battleAction('attack')" style="background:#ef4444;color:#fff;padding:11px 20px;border-radius:12px;font-weight:900;">⚔️ 기본 공격</button>
-            <button onclick="battleAction('skill')" style="background:#f59e0b;color:#111;padding:11px 20px;border-radius:12px;font-weight:900;">⚡ 고유 스킬 발동</button>
+            <button id="btnBattleAttack" type="button" disabled onclick="battleAction('attack')" style="background:#ef4444;color:#fff;padding:11px 20px;border-radius:12px;font-weight:900;opacity:0.45;">⚔️ 기본 공격</button>
+            <button id="btnBattleSkill" type="button" disabled onclick="battleAction('skill')" style="background:#f59e0b;color:#111;padding:11px 20px;border-radius:12px;font-weight:900;opacity:0.45;">⚡ 고유 스킬 발동</button>
           </div>
 
-          <div id="battleLog" style="margin-top:14px;background:rgba(0,0,0,0.45);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;max-height:150px;overflow-y:auto;"></div>
+          <div id="battleLog" style="margin-top:14px;background:rgba(0,0,0,0.45);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;max-height:150px;overflow-y:auto;">
+            <div>💡 <b>AI 대전</b>, <b>1대1 랜덤 대전</b>, <b>2대2 팀 대전</b> 버튼을 누르면 즉시 매칭이 시작됩니다.</div>
+          </div>
         </div>
       </div>
 
@@ -1006,8 +1010,8 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
-    const STORAGE_KEY = 'class1_blackchip_arena_v25_fb';
-    const DB_PATH = 'class1_blackchip_arena_v25_state';
+    const STORAGE_KEY = 'class1_blackchip_arena_v26_fb';
+    const DB_PATH = 'class1_blackchip_arena_v26_state';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
 
     const STUDENT_ROSTER = [
@@ -1197,14 +1201,14 @@
         vaultChips: 0,
         vaultLogs: [],
         notices: [
-          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵 구매/장착 UI가 탭 전환 시에도 바로 그려지도록 수정되었습니다!' }
+          { time: '2026-11-29', category: '4. 김로준 (개발자)의 공지', text: '칭호샵과 1대1·2대2·AI 배틀 UI가 정상 표시되도록 수정되었습니다!' }
         ],
         mvpVotes: {},
         mindVoices: [],
         quizzes: [
           { id: 'q_init_1', author: '4. 김로준 (개발자)', question: '칭호샵 10번 칭호의 이름은 무엇일까요?', answer: '폭풍을 부르는 패왕', solvedBy: [] }
         ],
-        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.5 초기화 완료'],
+        auditLogs: ['[시스템] 우리반 블랙칩 카드 아레나 v2.6 초기화 완료'],
         serverShutdown: { active: false, reason: '점검 중입니다.' }
       };
     }
@@ -1246,8 +1250,8 @@
     }
 
     const rawSaved = localStorage.getItem(STORAGE_KEY)
-      || localStorage.getItem('class1_blackchip_arena_v24_fb')
-      || localStorage.getItem('class1_blackchip_arena_v23_fb');
+      || localStorage.getItem('class1_blackchip_arena_v25_fb')
+      || localStorage.getItem('class1_blackchip_arena_v24_fb');
     let state = normalizeState(JSON.parse(rawSaved || 'null'));
     let currentStudentNum = null;
     let pendingLoginNum = null;
@@ -1608,6 +1612,10 @@
       if (tabName === 'titles') {
         renderTitleShop();
       }
+      if (tabName === 'battle') {
+        document.getElementById('battleArenaBox').style.display = 'block';
+        updateBattleUI();
+      }
       renderAll();
     }
 
@@ -1852,12 +1860,12 @@
       const diffLabel = oppCard.star >= 7 ? '지옥(S)' : oppCard.star >= 4 ? '어려움(A)' : oppCard.star >= 2 ? '보통(B)' : '입문(C)';
 
       let allyBonus = 0, enemyAllyBonus = 0;
-      let modeTitle = `🤖 AI 1vs1 (상대 ${oppCard.star}성 난이도: ${diffLabel})`;
+      let modeTitle = `🤖 AI 대전 (상대 ${oppCard.star}성 난이도: ${diffLabel})`;
       let p1Title = `${st.name} (${myCard.name})`;
       let p2Title = `AI ${oppStudent.name} (${oppCard.name})`;
 
       if (mode === 'friend1') {
-        modeTitle = '🧑‍🤝‍🧑 친구 랜덤 1vs1 매칭';
+        modeTitle = '🧑‍🤝‍🧑 1대1 랜덤 대전';
         p2Title = `${oppStudent.name} (${oppCard.name})`;
       } else if (mode === 'friend2') {
         const allyPool = others.filter(s => s.num !== oppStudent.num);
@@ -1865,7 +1873,7 @@
         const allyCard = ALL_CARDS.find(c => c.id === state.students[ally.num].repCardId) || ALL_CARDS[0];
         allyBonus = Math.round(allyCard.power * 0.6);
         enemyAllyBonus = Math.round(oppCard.power * 0.5);
-        modeTitle = '👥 친구 랜덤 2vs2 팀 매칭';
+        modeTitle = '👥 2대2 팀 대전';
         p1Title = `${st.name} & ${ally.name}`;
         p2Title = `${oppStudent.name} 팀`;
       }
@@ -1888,14 +1896,25 @@
       const arenaBox = document.getElementById('battleArenaBox');
       arenaBox.style.display = 'block';
       document.getElementById('battleModeLabel').textContent = modeTitle;
-      document.getElementById('battleControls').style.display = 'flex';
       document.getElementById('battleLog').innerHTML = `<div>🔔 배틀 시작! <b>${p1Title}</b> vs <b>${p2Title}</b> — 아래 공격/스킬 버튼을 눌러 진행하세요.</div>`;
       updateBattleUI();
       arenaBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function updateBattleUI() {
-      if (!battleState) return;
+      const atkBtn = document.getElementById('btnBattleAttack');
+      const sklBtn = document.getElementById('btnBattleSkill');
+
+      if (!battleState) {
+        if (atkBtn) { atkBtn.disabled = true; atkBtn.style.opacity = '0.45'; }
+        if (sklBtn) { sklBtn.disabled = true; sklBtn.style.opacity = '0.45'; }
+        return;
+      }
+
+      const activeTurn = !battleState.over;
+      if (atkBtn) { atkBtn.disabled = !activeTurn; atkBtn.style.opacity = activeTurn ? '1' : '0.45'; }
+      if (sklBtn) { sklBtn.disabled = !activeTurn; sklBtn.style.opacity = activeTurn ? '1' : '0.45'; }
+
       document.getElementById('p1Name').textContent = battleState.p1Name;
       document.getElementById('p1CardInfo').textContent = `${battleState.p1Card.icon} ${battleState.p1Card.name} (${battleState.p1Card.star}성)`;
       document.getElementById('p1HpBar').style.width = `${Math.max(0, (battleState.p1Hp / battleState.p1MaxHp) * 100)}%`;
@@ -1920,7 +1939,6 @@
 
       if (battleState.p2Hp <= 0) {
         battleState.over = true;
-        document.getElementById('battleControls').style.display = 'none';
         const st = state.students[currentStudentNum];
         st.chips += 1500;
         addAuditLog(`${st.num}번 ${st.name} 배틀 승리 (+1,500 블랙칩)`);
@@ -1939,7 +1957,6 @@
 
       if (battleState.p1Hp <= 0) {
         battleState.over = true;
-        document.getElementById('battleControls').style.display = 'none';
         log.innerHTML = `<div style="color:#fca5a5;font-weight:900;">💀 패배했습니다... 카드를 강화해 다시 도전하세요!</div>` + log.innerHTML;
       }
       updateBattleUI();
@@ -2246,6 +2263,7 @@
       }
 
       renderTitleShop();
+      updateBattleUI();
 
       if (currentStudentNum === null) {
         renderRoster();
