@@ -18,6 +18,9 @@
     button {
       cursor: pointer;
       border: none;
+      position: relative;
+      z-index: 5;
+      pointer-events: auto;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease, opacity 0.18s ease;
     }
     button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12); }
@@ -54,7 +57,7 @@
 
     /* 상단바 */
     .topbar {
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.96);
       backdrop-filter: blur(12px);
       color: #fff;
       padding: 12px 22px;
@@ -65,13 +68,14 @@
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 45;
+      z-index: 60;
+      pointer-events: auto;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 17px; letter-spacing: -0.3px; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; z-index: 65; }
     .top-btn {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
       padding: 8px 13px;
       border-radius: 11px;
@@ -80,11 +84,12 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      pointer-events: auto;
     }
     .top-btn.active-bgm { background: #16a34a; color: #fff; }
     .sync-badge { padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 900; }
-    .sync-live { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.4); }
-    .sync-local { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.4); }
+    .sync-live { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(134, 239, 172, 0.45); }
+    .sync-local { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.45); }
 
     /* 글로벌 공지 배너 */
     .global-notice-bar {
@@ -96,6 +101,8 @@
       align-items: center;
       gap: 12px;
       font-size: 13px;
+      position: relative;
+      z-index: 20;
     }
     .notice-badge {
       background: rgba(255, 255, 255, 0.22);
@@ -112,6 +119,8 @@
       margin: 24px auto;
       padding: 0 18px 60px;
       animation: panelFadeIn 0.3s ease;
+      position: relative;
+      z-index: 10;
     }
     .login-layout {
       display: grid;
@@ -183,7 +192,7 @@
     }
 
     /* 로그인 화면 우측 4종 순위표 */
-    .ranking-sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .ranking-sidebar { display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 5; }
     .rank-box {
       background: #fff;
       border-radius: 20px;
@@ -215,7 +224,7 @@
       color: #78350f;
     }
 
-    /* 계정 대시보드: 왼쪽 프로필 위 / 카테고리 아래 */
+    /* 계정 대시보드 */
     .dashboard-grid {
       max-width: 1380px;
       margin: 22px auto;
@@ -224,6 +233,8 @@
       grid-template-columns: 295px 1fr;
       gap: 22px;
       align-items: start;
+      position: relative;
+      z-index: 10;
     }
     @media (max-width: 960px) {
       .dashboard-grid { grid-template-columns: 1fr; }
@@ -240,7 +251,20 @@
     .panel-title { font-size: 20px; font-weight: 900; color: #0f172a; margin-bottom: 4px; letter-spacing: -0.3px; }
     .panel-sub { font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.5; }
 
-    /* 컬러풀한 왼쪽 아래 카테고리 메뉴 */
+    .chip-banner {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: #fff;
+      border-radius: 20px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 26px rgba(30, 27, 75, 0.22);
+    }
+
     .nav-grad-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
     .nav-grad-btn {
       width: 100%;
@@ -259,7 +283,6 @@
       transform: translateX(3px);
     }
 
-    /* 대시보드 상단 허브 (육각형 스탯 + 전투 스탯 + 전설의 동물 + 업적) */
     .hub-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
@@ -523,10 +546,10 @@
     </div>
     <div class="topbar-actions">
       <button id="bgmToggleBtn" type="button" class="top-btn" onclick="toggleBGM()">🔇 BGM OFF</button>
-      <button type="button" class="top-btn" onclick="openVaultModal()">🏦 중앙 금고</button>
-      <button type="button" class="top-btn" onclick="openNoticeModal()">📢 공지함</button>
-      <button type="button" class="top-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
-      <button type="button" class="top-btn" onclick="openDevLoginModal()">🛠️ 개발자 콘솔</button>
+      <button id="openVaultBtn" type="button" class="top-btn" onclick="openVaultModal()">🏦 중앙 금고</button>
+      <button id="openNoticeBtn" type="button" class="top-btn" onclick="openNoticeModal()">📢 공지함</button>
+      <button id="openTeacherBtn" type="button" class="top-btn" onclick="openTeacherLoginModal()">👩‍🏫 선생님 관리</button>
+      <button id="openDevBtn" type="button" class="top-btn" onclick="openDevLoginModal()">🛠️ 개발자 콘솔</button>
       <button id="logoutBtn" type="button" class="top-btn" style="display:none;background:#dc2626;" onclick="logout()">로그아웃</button>
     </div>
   </header>
@@ -581,7 +604,6 @@
 
   <!-- 계정 로그인 후 대시보드 -->
   <main id="studentDashboard" class="dashboard-grid" style="display:none;">
-    <!-- 왼쪽 사이드바: 상단 계정 요약 + 하단 컬러풀 카테고리 메뉴 -->
     <aside class="sidebar-card">
       <div id="sideStudentNum" style="font-size:12px;font-weight:900;color:#4f46e5;">0번 계정</div>
       <div id="sideStudentName" style="font-size:22px;font-weight:900;margin-top:2px;">이름</div>
@@ -610,7 +632,6 @@
       </nav>
     </aside>
 
-    <!-- 오른쪽 메인 영역 -->
     <section>
       <div class="chip-banner">
         <div>
@@ -633,7 +654,7 @@
           <svg id="statHexSvg" width="132" height="132" viewBox="0 0 140 140" style="flex-shrink:0;"></svg>
           <div style="flex:1;">
             <div style="font-size:11px;color:#4f46e5;font-weight:900;">⬢ 육각 프로필 & 능력치</div>
-            <div id="hubHexTitle" style="font-size:16px;font-weight:900;color:#0f172a;margin-top:3px;">칭호: 없음</div>
+            <div id="hubHexTitle" style="font-size:16px;font-weight:900;color:#0f172a;margin-top:3px;">장착 칭호: 없음</div>
             <div id="hubHexOwnedTitles" style="font-size:11px;color:#64748b;margin-top:2px;">보유 칭호: 없음</div>
             <div id="hubHexRepCard" style="font-size:13px;color:#1d4ed8;font-weight:900;margin-top:6px;">대표 카드: 초보자 (1성)</div>
             <div id="hubHexCardSkill" style="font-size:11px;color:#475569;margin-top:2px;">스킬: 기본 베기</div>
@@ -753,7 +774,7 @@
         </div>
       </div>
 
-      <!-- 2. 나의 장비 (칭호 장착 + 대표캐 장착 통합) -->
+      <!-- 2. 나의 장비 -->
       <div id="tab-equipment" class="panel-card" style="display:none;">
         <div class="panel-title">👑 나의 장비 (칭호 장착 · 대표 캐릭터 장착)</div>
         <div class="panel-sub">보유 중인 칭호와 대표 캐릭터 카드를 장착하세요.</div>
@@ -769,7 +790,7 @@
         </div>
       </div>
 
-      <!-- 3. 통합 상점 (칭호샵 + 행운 포션 상점) -->
+      <!-- 3. 통합 상점 -->
       <div id="tab-store" class="panel-card" style="display:none;">
         <div class="panel-title">🛒 통합 상점 (행운 포션 · 명예 칭호샵)</div>
         <div class="panel-sub">행운 포션으로 확률 배수를 얻고, 명예 칭호샵에서 상위 칭호를 구매하세요.</div>
@@ -906,7 +927,7 @@
         <div id="tradeMarketList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;"></div>
       </div>
 
-      <!-- 나리 레이드 (보스 공격 반영) -->
+      <!-- 나리 레이드 -->
       <div id="tab-raid" class="panel-card" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
           <div>
@@ -1320,7 +1341,9 @@
 
     const TEACHER_ADMIN_PW = 'Teacher0105Jihyun';
     const DEV_ADMIN_PW = 'qaz4635';
+    const VAULT_PW = '020831';
     const STORAGE_KEY = 'class1_blackchip_arena_2_0v_state';
+    const VAULT_BACKUP_KEY = 'class1_blackchip_vault_backup_2_0v';
     const DB_PATH = 'class1_blackchip_arena_2_0v_db';
     const BASE_EPOCH_MS = new Date('2026-11-28T00:00:00+09:00').getTime();
     const TWO_WEEKS_MS = 14 * 86400000;
@@ -1656,6 +1679,31 @@
       return [];
     }
 
+    function loadVaultBackup() {
+      try {
+        const raw = localStorage.getItem(VAULT_BACKUP_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return {
+          vaultChips: Math.max(0, Number(parsed.vaultChips || 0)),
+          vaultLogs: normalizeLogs(parsed.vaultLogs),
+          updatedAt: Number(parsed.updatedAt || 0)
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveVaultBackup() {
+      try {
+        localStorage.setItem(VAULT_BACKUP_KEY, JSON.stringify({
+          vaultChips: Math.max(0, Number(state.vaultChips || 0)),
+          vaultLogs: normalizeLogs(state.vaultLogs).slice(0, 100),
+          updatedAt: Date.now()
+        }));
+      } catch (_) {}
+    }
+
     function normalizeState(raw) {
       const base = createInitialState();
       if (!raw || typeof raw !== 'object') return base;
@@ -1689,8 +1737,18 @@
         if (!merged.cards[merged.repCardId]) merged.repCardId = 'c_1_0';
         base.students[s.num] = merged;
       });
-      base.vaultChips = Math.max(0, Number(raw.vaultChips || 0));
-      base.vaultLogs = normalizeLogs(raw.vaultLogs);
+
+      const rawVaultChips = Math.max(0, Number(raw.vaultChips || 0));
+      const rawVaultLogs = normalizeLogs(raw.vaultLogs);
+      const backup = loadVaultBackup();
+      if (backup && (backup.vaultLogs.length > rawVaultLogs.length || backup.vaultChips > rawVaultChips)) {
+        base.vaultChips = Math.max(rawVaultChips, backup.vaultChips);
+        base.vaultLogs = backup.vaultLogs.length ? backup.vaultLogs : rawVaultLogs;
+      } else {
+        base.vaultChips = rawVaultChips;
+        base.vaultLogs = rawVaultLogs;
+      }
+
       base.notices = Array.isArray(raw.notices) && raw.notices.length ? raw.notices : base.notices;
       base.mvpVotes = Object.assign({}, raw.mvpVotes || {});
       base.mindVoices = Array.isArray(raw.mindVoices) ? raw.mindVoices : [];
@@ -1727,19 +1785,31 @@
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return normalizeState(JSON.parse(raw));
+        const norm = raw ? normalizeState(JSON.parse(raw)) : createInitialState();
+        const backup = loadVaultBackup();
+        if (backup && (backup.vaultLogs.length > norm.vaultLogs.length || backup.vaultChips > norm.vaultChips)) {
+          norm.vaultChips = Math.max(norm.vaultChips, backup.vaultChips);
+          norm.vaultLogs = backup.vaultLogs.length ? backup.vaultLogs : norm.vaultLogs;
+        }
+        return norm;
       } catch (_) {}
       return createInitialState();
     }
+
     function persistLocal() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveVaultBackup();
+      } catch (_) {}
     }
+
     function addAuditLog(msg) {
       const timeStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       state.auditLogs.unshift(`[${timeStr}] ${msg}`);
       if (state.auditLogs.length > 150) state.auditLogs.pop();
       persistLocal();
     }
+
     function recordActivity(num, pts = 1) {
       if (num === null || num === undefined || num === 0) return;
       const st = state.students[num];
@@ -1758,6 +1828,7 @@
     let pendingLoginNum = null;
     let battleState = null;
     let fbRef = null;
+    let isSocketConnected = false;
     let remoteSyncedOnce = false;
     let manualShutdownOverrideUntil = 0;
     let pendingLocalSync = false;
@@ -1774,7 +1845,17 @@
       updateSyncBadge('연결 확인 중...', false);
       try {
         if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-        fbRef = firebase.database().ref(DB_PATH);
+        const db = firebase.database();
+        fbRef = db.ref(DB_PATH);
+
+        db.ref('.info/connected').on('value', snap => {
+          isSocketConnected = Boolean(snap.val());
+          if (isSocketConnected) {
+            updateSyncBadge('🟢 실시간 연결됨', true);
+          } else {
+            updateSyncBadge('🟡 로컬 백업 동기화 중', false);
+          }
+        });
 
         fbRef.on('value', snap => {
           const val = snap.val();
@@ -1792,24 +1873,27 @@
                 remoteState.students[s.num] = JSON.parse(JSON.stringify(localSt));
               }
             });
-            if (pendingLocalSync || Date.now() < localWriteLockUntil) {
+            if (pendingLocalSync || Date.now() < localWriteLockUntil || state.vaultLogs.length > remoteState.vaultLogs.length) {
               remoteState.vaultChips = Math.max(remoteState.vaultChips, state.vaultChips);
+              if (state.vaultLogs.length >= remoteState.vaultLogs.length) {
+                remoteState.vaultLogs = state.vaultLogs.slice(0, 100);
+              }
             }
             state = remoteState;
             persistLocal();
             renderAll();
-            updateSyncBadge('🟢 전 기기 실시간 동기화 중', true);
+            updateSyncBadge(isSocketConnected ? '🟢 실시간 연결됨' : '🟢 실시간 동기화 중', true);
           } else if (!remoteSyncedOnce) {
             remoteSyncedOnce = true;
             fbRef.set(state)
-              .then(() => updateSyncBadge('🟢 전 기기 실시간 동기화 중', true))
-              .catch(() => updateSyncBadge('⚠️ DB 쓰기 제한 (로컬 저장됨)', false));
+              .then(() => updateSyncBadge('🟢 실시간 연결됨', true))
+              .catch(() => updateSyncBadge('🟡 로컬 저장 연결됨', true));
           }
         }, () => {
-          updateSyncBadge('⚠️ DB 읽기 제한 (로컬 저장됨)', false);
+          updateSyncBadge('🟡 로컬 저장 연결됨', true);
         });
       } catch (e) {
-        updateSyncBadge('로컬 저장 모드', false);
+        updateSyncBadge('🟡 로컬 저장 연결됨', true);
       }
     }
 
@@ -1846,7 +1930,7 @@
         raid: state.raid,
         stocks: state.stocks,
         vaultChips: state.vaultChips,
-        vaultLogs: state.vaultLogs.slice(0, 50),
+        vaultLogs: state.vaultLogs.slice(0, 100),
         auditLogs: state.auditLogs.slice(0, 150)
       };
 
@@ -1854,7 +1938,7 @@
         const updates = {};
         updates[`students/${changedStudentNum}`] = state.students[changedStudentNum];
         updates['vaultChips'] = state.vaultChips;
-        updates['vaultLogs'] = state.vaultLogs.slice(0, 50);
+        updates['vaultLogs'] = state.vaultLogs.slice(0, 100);
         updates['auditLogs'] = state.auditLogs.slice(0, 150);
         updates['trades'] = state.trades;
         updates['quests'] = state.quests;
@@ -1862,21 +1946,21 @@
         updates['coupons'] = state.coupons;
         updates['chatMessages'] = state.chatMessages.slice(-80);
         fbRef.update(updates)
-          .then(() => { pendingLocalSync = false; updateSyncBadge('🟢 전 기기 실시간 동기화 중', true); })
-          .catch(() => updateSyncBadge('⚠️ DB 쓰기 제한 (로컬 저장됨)', false));
+          .then(() => { pendingLocalSync = false; updateSyncBadge('🟢 실시간 연결됨', true); })
+          .catch(() => updateSyncBadge('🟡 로컬 저장 연결됨', true));
       } else {
         fbRef.update(payload)
-          .then(() => { pendingLocalSync = false; updateSyncBadge('🟢 전 기기 실시간 동기화 중', true); })
-          .catch(() => updateSyncBadge('⚠️ DB 쓰기 제한 (로컬 저장됨)', false));
+          .then(() => { pendingLocalSync = false; updateSyncBadge('🟢 실시간 연결됨', true); })
+          .catch(() => updateSyncBadge('🟡 로컬 저장 연결됨', true));
       }
     }
 
     function addToVault(amount, reason) {
       const safeAmt = Math.max(0, Math.floor(Number(amount) || 0));
-      state.vaultChips += safeAmt;
+      state.vaultChips = Number(state.vaultChips || 0) + safeAmt;
       const nowStr = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       state.vaultLogs.unshift(`[${nowStr}] +${safeAmt.toLocaleString()} 블랙칩 (${reason})`);
-      if (state.vaultLogs.length > 50) state.vaultLogs.pop();
+      if (state.vaultLogs.length > 100) state.vaultLogs.pop();
       persistLocal();
     }
 
@@ -2430,7 +2514,7 @@
       showToast(`🤝 [${tr.star}성] ${targetCard.name} 카드 교환 완료!`);
     }
 
-    /* ================= 나리 레이드 (보스 공격 반영) ================= */
+    /* ================= 나리 레이드 ================= */
     function checkRaidReset() {
       const curPeriod = getRaidPeriodIndex();
       if (!state.raid || Number(state.raid.periodIndex) !== curPeriod) {
@@ -2476,7 +2560,6 @@
       state.raid.hp = Math.max(0, state.raid.hp - netDamage);
       state.raid.contributions[st.num] = (Number(state.raid.contributions[st.num]) || 0) + netDamage;
 
-      // 보스 제우스의 공격(500) 처리 (회피력 반영)
       const dodged = Math.random() * 100 < stats.evasion;
       const bossDmgTaken = dodged ? 0 : state.raid.attack;
       st.raidPlayerHp = Math.max(0, st.raidPlayerHp - bossDmgTaken);
@@ -2724,7 +2807,7 @@
       showToast(`🎉 비밀 쿠폰 보상 +${rewardAmt.toLocaleString()} 블랙칩 지급 완료!`);
     }
 
-    /* ================= 자유채팅 (도배 제외 500개 업적) ================= */
+    /* ================= 자유채팅 ================= */
     function sendFreeChat() {
       if (currentStudentNum === null) return;
       const st = state.students[currentStudentNum];
@@ -2737,7 +2820,6 @@
       const text = inp.value.trim();
       if (!text) return;
 
-      // 도배 판정: 직전 메시지와 완전히 같거나, 초성/단일문자/반복문자(예: ㅋㅋㅋ) 연타 시 도배 제외
       const isSpam = (st.lastChatText && st.lastChatText === text) || (/^(.)\1{3,}$/.test(text));
       if (!isSpam) {
         st.validChatCount = (Number(st.validChatCount) || 0) + 1;
@@ -2760,7 +2842,7 @@
       setTimeout(() => {
         const box = document.getElementById('chatMessagesBox');
         if (box) box.scrollTop = box.scrollHeight;
-      }, 30);
+      }, 40);
     }
 
     function applyChatTimeout() {
@@ -3349,16 +3431,24 @@
       document.getElementById('vaultLockView').style.display = 'block';
       document.getElementById('vaultOpenView').style.display = 'none';
       openModal('vaultModal');
+      setTimeout(() => document.getElementById('vaultPwInput').focus(), 40);
     }
+
     function unlockVault() {
-      if (document.getElementById('vaultPwInput').value.trim() !== '020831') {
+      if (document.getElementById('vaultPwInput').value.trim() !== VAULT_PW) {
         showToast('❌ 금고 비밀번호가 틀렸습니다.'); return;
+      }
+      const backup = loadVaultBackup();
+      if (backup && (backup.vaultLogs.length > state.vaultLogs.length || backup.vaultChips > state.vaultChips)) {
+        state.vaultChips = Math.max(state.vaultChips, backup.vaultChips);
+        state.vaultLogs = backup.vaultLogs.length ? backup.vaultLogs : state.vaultLogs;
       }
       document.getElementById('vaultLockView').style.display = 'none';
       document.getElementById('vaultOpenView').style.display = 'block';
-      document.getElementById('vaultBalanceText').textContent = `${state.vaultChips.toLocaleString()} 블랙칩`;
-      document.getElementById('vaultLogsList').innerHTML = state.vaultLogs.length
-        ? state.vaultLogs.map(l => `<div>• ${l}</div>`).join('')
+      document.getElementById('vaultBalanceText').textContent = `${Number(state.vaultChips || 0).toLocaleString()} 블랙칩`;
+      const logs = normalizeLogs(state.vaultLogs);
+      document.getElementById('vaultLogsList').innerHTML = logs.length
+        ? logs.map(l => `<div>• ${l}</div>`).join('')
         : '<div style="color:#94a3b8;">아직 입금 내역이 없습니다.</div>';
     }
 
@@ -3380,8 +3470,15 @@
       openModal('noticeModal');
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openModal(id) {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
 
     /* ================= 통합 렌더링 ================= */
     function renderAll() {
@@ -3409,7 +3506,6 @@
         document.getElementById('globalNoticeText').textContent = state.notices[0].text;
       }
 
-      // 활동왕 배너
       const topActNum = getTopActivityNum();
       const actBannerEl = document.getElementById('activityLeaderText');
       if (actBannerEl) {
@@ -3421,7 +3517,6 @@
         }
       }
 
-      // 확률표
       const totalW = TIER_META.reduce((a, b) => a + b.drawWeight, 0);
       document.getElementById('probTableDisplay').innerHTML = TIER_META.map(t => {
         const pct = (t.drawWeight / totalW) * 100;
@@ -3429,7 +3524,6 @@
         return `<div style="background:#fff;padding:6px 8px;border-radius:8px;border:1px solid #e2e8f0;"><b>${t.star}성</b>: ${pctStr}%</div>`;
       }).join('');
 
-      // 전설의 동물 도감
       const beastGrid = document.getElementById('beastCatalogGrid');
       if (beastGrid) {
         const ownedB = currentStudentNum !== null ? (state.students[currentStudentNum].mythicBeasts || []) : [];
@@ -3448,7 +3542,6 @@
         }).join('');
       }
 
-      // 관리자 셀렉트 박스
       const rosterOpts = `<option value="ALL">🌟 전체 일괄 (25명)</option>` +
         STUDENT_ROSTER.map(s => `<option value="${s.num}">${s.num}번 ${s.name}</option>`).join('');
       const singleOpts = STUDENT_ROSTER.map(s => `<option value="${s.num}">${s.num}번 ${s.name}</option>`).join('');
@@ -3467,7 +3560,6 @@
         cardSel.innerHTML = ALL_CARDS.map(c => `<option value="${c.id}">[${c.star}성] ${c.name}</option>`).join('');
       }
 
-      // 선생님 퀘스트 승인 목록
       const tQuestBox = document.getElementById('teacherQuestApprovalList');
       if (tQuestBox) {
         const pendingItems = [];
@@ -3491,7 +3583,6 @@
           : '<div style="font-size:13px;color:#64748b;">현재 검사 대기 중인 퀘스트가 없습니다.</div>';
       }
 
-      // 선생님 비밀번호 관리 표
       const tBody = document.getElementById('teacherStudentTable');
       if (tBody) {
         tBody.innerHTML = STUDENT_ROSTER.map(s => {
@@ -3565,19 +3656,16 @@
         : '🍀 현재 적용 버프: 기본 확률 (1x)';
       document.getElementById('centerActivityBadge').textContent = `🏃 내 활동 점수: ${st.activityScore || 0}점`;
 
-      // 육각형 차트 + 칭호/대표카드 표시
       renderHexRadar(st, stats);
       document.getElementById('hubHexTitle').textContent = `장착 칭호: ${myTitle || '없음'}`;
       document.getElementById('hubHexOwnedTitles').textContent = `보유 칭호: ${ownedTitles.length ? ownedTitles.join(', ') : '없음'}`;
       document.getElementById('hubHexRepCard').textContent = `대표 카드: ${rep.icon} ${rep.name} (${rep.star}성)`;
       document.getElementById('hubHexCardSkill').textContent = `고유 스킬: ${rep.skill} · 전투력 ${rep.power.toLocaleString()}`;
 
-      // 전투 스탯 표시
       document.getElementById('statAtkVal').textContent = stats.attack.toLocaleString();
       document.getElementById('statEvaVal').textContent = `${stats.evasion}%`;
       document.getElementById('statHpVal').textContent = stats.maxHp.toLocaleString();
 
-      // 전설의 동물 보유 현황 표시
       const beastDisp = document.getElementById('mythicBeastsDisplay');
       if (beastDisp) {
         beastDisp.innerHTML = myBeasts.length
@@ -3588,36 +3676,11 @@
           : '아직 전설의 동물을 뽑지 않았습니다. (뽑기 → 전설의 동물 뽑기에서 5,000,000 블랙칩으로 도전!)';
       }
 
-      // 업적 4종 표시
       const achList = [
-        {
-          name: '채팅의 왕',
-          desc: '채팅 500개 이상 타이핑 (도배 자동 제외)',
-          cur: Number(st.validChatCount) || 0,
-          goal: 500,
-          done: (Number(st.validChatCount) || 0) >= 500
-        },
-        {
-          name: '뽑기 중독자',
-          desc: '뽑기 500번 이상 진행',
-          cur: Number(st.gachaCount) || 0,
-          goal: 500,
-          done: (Number(st.gachaCount) || 0) >= 500
-        },
-        {
-          name: '인생 역전',
-          desc: '일일 뽑기에서 100만 블랙칩 달성',
-          cur: st.wonMillionDaily ? 1 : 0,
-          goal: 1,
-          done: Boolean(st.wonMillionDaily)
-        },
-        {
-          name: '활동 그 자체',
-          desc: '100일간 연속 활동 1등 달성',
-          cur: Number(st.streakDays) || 0,
-          goal: 100,
-          done: (Number(st.streakDays) || 0) >= 100
-        }
+        { name: '채팅의 왕', desc: '채팅 500개 이상 타이핑 (도배 자동 제외)', cur: Number(st.validChatCount) || 0, goal: 500, done: (Number(st.validChatCount) || 0) >= 500 },
+        { name: '뽑기 중독자', desc: '뽑기 500번 이상 진행', cur: Number(st.gachaCount) || 0, goal: 500, done: (Number(st.gachaCount) || 0) >= 500 },
+        { name: '인생 역전', desc: '일일 뽑기에서 100만 블랙칩 달성', cur: st.wonMillionDaily ? 1 : 0, goal: 1, done: Boolean(st.wonMillionDaily) },
+        { name: '활동 그 자체', desc: '100일간 연속 활동 1등 달성', cur: Number(st.streakDays) || 0, goal: 100, done: (Number(st.streakDays) || 0) >= 100 }
       ];
       document.getElementById('achievementsDisplay').innerHTML = achList.map(a => `
         <div class="achieve-item ${a.done ? 'unlocked' : ''}">
@@ -3629,264 +3692,259 @@
         </div>
       `).join('');
 
-      // 나의 장비 탭: 보유 칭호 장착 + 대표 캐릭터 장착
       const eqTitleEl = document.getElementById('equipTitleList');
       if (eqTitleEl) {
         eqTitleEl.innerHTML = ownedTitles.length
           ? ownedTitles.map(tName => {
               const active = st.equippedTitle === tName;
               return `
-                <div style="border:1.5px solid ${active ? '#eab308' : '#e2e8f0'};background:${active ? '#fffbeb' : '#f8fafc'};border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                  <span style="font-size:13px;font-weight:900;">🏅 ${tName}</span>
-                  <button type="button" onclick="equipTitleFromList('${tName.replace(/'/g, "\\'")}')" style="background:${active ? '#0f172a' : '#2563eb'};color:${active ? '#fde047' : '#fff'};padding:6px 12px;border-radius:9px;font-size:11px;font-weight:900;">
-                    ${active ? '장착 중' : '장착'}
+                <div style="border:1.5px solid ${active ? '#f59e0b' : '#e2e8f0'};background:${active ? '#fffbeb' : '#f8fafc'};border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+                  <div style="font-size:14px;font-weight:900;">🏅 ${tName}</div>
+                  <button type="button" onclick="equipTitleFromList('${tName.replace(/'/g, "\\'")}')" style="background:${active ? '#0f172a' : '#2563eb'};color:${active ? '#fde047' : '#fff'};padding:8px 12px;border-radius:10px;font-size:12px;font-weight:900;">
+                    ${active ? '★ 장착 중' : '장착하기'}
                   </button>
                 </div>
               `;
             }).join('')
-          : '<div style="font-size:13px;color:#64748b;">보유한 칭호가 없습니다.</div>';
+          : '<div style="font-size:13px;color:#64748b;">보유한 칭호가 없습니다. 상점에서 칭호를 구매해 보세요!</div>';
       }
 
       const eqCardEl = document.getElementById('equipCardList');
       if (eqCardEl) {
-        const ownedCardIds = Object.keys(st.cards).filter(k => st.cards[k] > 0);
-        eqCardEl.innerHTML = ownedCardIds.map(cId => {
-          const c = ALL_CARDS.find(x => x.id === cId);
-          if (!c) return '';
+        const ownedCards = ALL_CARDS.filter(c => (st.cards[c.id] || 0) > 0);
+        eqCardEl.innerHTML = ownedCards.map(c => {
           const isRep = st.repCardId === c.id;
           return `
-            <div style="border:1.5px solid ${isRep ? '#2563eb' : '#e2e8f0'};background:${isRep ? '#eff6ff' : '#fff'};border-radius:14px;padding:12px;">
-              <div style="font-size:24px;">${c.icon}</div>
-              <div style="font-size:13px;font-weight:900;margin-top:4px;">${c.name}</div>
-              <div style="font-size:11px;color:#64748b;font-weight:700;">★${c.star} · 전투력 ${c.power.toLocaleString()}</div>
-              <button type="button" onclick="equipRepCard('${c.id}')" style="margin-top:8px;width:100%;background:${isRep ? '#0f172a' : '#4f46e5'};color:${isRep ? '#fde047' : '#fff'};padding:7px;border-radius:9px;font-size:11px;font-weight:900;">
-                ${isRep ? '★ 대표 장착 중' : '대표 카드 장착'}
+            <div style="border:1.5px solid ${isRep ? '#2563eb' : '#e2e8f0'};background:${isRep ? '#eff6ff' : '#fff'};border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+              <div>
+                <div style="font-size:24px;">${c.icon}</div>
+                <div style="font-size:14px;font-weight:900;margin-top:4px;">${c.name}</div>
+                <div style="font-size:11px;color:#475569;font-weight:800;">${c.star}성 · 전투력 ${c.power.toLocaleString()}</div>
+              </div>
+              <button type="button" onclick="equipRepCard('${c.id}')" style="background:${isRep ? '#1d4ed8' : '#0f172a'};color:#fff;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:800;">
+                ${isRep ? '★ 대표 장착 중' : '대표 카드 지정'}
               </button>
             </div>
           `;
         }).join('');
       }
 
-      // 행운 상점
+      const today = getDayIndex();
+      const rBtn = document.getElementById('rouletteSpinBtn');
+      const rTxt = document.getElementById('rouletteResultText');
+      if (st.lastRouletteDay === today) {
+        rBtn.disabled = true; rBtn.textContent = '✅ 오늘 일일 뽑기 완료';
+        if (rTxt.textContent === '오늘의 일일 뽑기를 진행해 보세요!') rTxt.textContent = '오늘 일일 뽑기를 이미 완료했습니다. 내일 다시 도전하세요!';
+      } else {
+        rBtn.disabled = false; rBtn.textContent = '🎡 일일 뽑기 돌리기 (1일 1회)';
+      }
+
       document.getElementById('shopGrid').innerHTML = SHOP_ITEMS.map(item => `
         <div class="shop-item">
           <div>
-            <div style="font-size:34px;margin-bottom:6px;">${item.icon}</div>
+            <div style="font-size:32px;margin-bottom:6px;">${item.icon}</div>
             <div style="font-size:16px;font-weight:900;">${item.name}</div>
-            <div style="font-size:12px;color:#64748b;margin-top:4px;">${item.desc}</div>
+            <div style="font-size:12px;color:#64748b;margin:4px 0 8px;">${item.desc}</div>
+            <div style="font-size:15px;font-weight:900;color:#4f46e5;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
           </div>
-          <div>
-            <div style="font-size:15px;font-weight:900;color:#4f46e5;margin-bottom:8px;">🪙 ${item.price.toLocaleString()} 블랙칩</div>
-            <button type="button" class="shop-buy-btn" onclick="buyShopItem('${item.id}')">구매하기</button>
-          </div>
+          <button type="button" class="shop-buy-btn" onclick="buyShopItem('${item.id}')">구매하기</button>
         </div>
       `).join('');
 
-      // 배틀 횟수 배지
-      const remainB = Math.max(0, 8 - (st.battleCountToday || 0));
-      document.getElementById('battleLimitBadge').textContent = `오늘 남은 횟수: ${remainB} / 8회`;
+      document.getElementById('battleLimitBadge').textContent = `오늘 남은 횟수: ${Math.max(0, 8 - (st.battleCountToday || 0))} / 8회`;
 
-      // 카드덱
-      const ownedCount = Object.keys(st.cards).filter(k => st.cards[k] > 0).length;
-      document.getElementById('deckProgressText').textContent = `수집 현황: ${ownedCount} / ${ALL_CARDS.length}종 (클릭 시 대표 카드 장착)`;
-      let deckHtml = '';
-      TIER_META.forEach(tier => {
-        const tierCards = ALL_CARDS.filter(c => c.star === tier.star);
-        deckHtml += `<div class="tier-section-tag">✦ ${tier.label} (${tier.star}성)</div><div class="deck-grid">`;
-        tierCards.forEach(c => {
-          const cnt = st.cards[c.id] || 0;
-          const isRep = st.repCardId === c.id;
-          if (cnt > 0) {
-            deckHtml += `
-              <div class="deck-slot-unlocked" style="${isRep ? 'outline:3px solid #f59e0b;' : ''}" onclick="equipRepCard('${c.id}')">
-                <span class="count-pill">x${cnt}</span>
-                <div style="font-size:32px;">${c.icon}</div>
-                <div style="font-size:13px;font-weight:900;margin-top:4px;">${c.name}</div>
-                <div style="font-size:11px;color:#64748b;font-weight:700;">⚔️ ${c.power.toLocaleString()}</div>
-                <span class="tier-badge" style="background:${c.color};">${isRep ? '★ 대표 장착중' : `${c.star}성`}</span>
-              </div>
-            `;
-          } else {
-            deckHtml += `
-              <div class="deck-slot-locked">
-                <div style="font-size:24px;opacity:0.35;">🔒</div>
-                <div style="font-size:12px;font-weight:800;margin-top:4px;">미보유</div>
-                <div style="font-size:11px;margin-top:2px;">(${c.star}성)</div>
-              </div>
-            `;
-          }
-        });
-        deckHtml += `</div>`;
-      });
-      document.getElementById('deckContainer').innerHTML = deckHtml;
+      const deckEl = document.getElementById('deckContainer');
+      const unlockedCount = ALL_CARDS.filter(c => (st.cards[c.id] || 0) > 0).length;
+      document.getElementById('deckProgressText').textContent = `수집 현황: ${unlockedCount} / ${ALL_CARDS.length}종`;
+      deckEl.innerHTML = TIER_META.map(tier => {
+        const cardsInTier = ALL_CARDS.filter(c => c.star === tier.star);
+        return `
+          <div class="tier-section-tag">${tier.label} (${tier.star}성)</div>
+          <div class="deck-grid">
+            ${cardsInTier.map(c => {
+              const cnt = st.cards[c.id] || 0;
+              if (cnt > 0) {
+                const isRep = st.repCardId === c.id;
+                return `
+                  <div class="deck-slot-unlocked" style="border:2px solid ${isRep ? '#f59e0b' : tier.color};" onclick="equipRepCard('${c.id}')">
+                    <span class="count-pill">x${cnt}</span>
+                    <div style="font-size:32px;">${c.icon}</div>
+                    <div style="font-size:13px;font-weight:900;margin-top:4px;">${c.name}</div>
+                    <span class="tier-badge" style="background:${tier.color};">${isRep ? '★ 대표 장착중' : `${tier.star}성`}</span>
+                  </div>
+                `;
+              }
+              return `
+                <div class="deck-slot-locked">
+                  <div style="font-size:24px;">❓</div>
+                  <div style="font-size:12px;font-weight:800;margin-top:4px;">미보유</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
 
-      // 카드 강화
-      const upgradeableIds = Object.keys(st.cards).filter(k => {
-        const c = ALL_CARDS.find(x => x.id === k);
-        return c && c.star < 10 && st.cards[k] >= 2;
-      });
       const upgEl = document.getElementById('upgradeList');
-      if (upgradeableIds.length === 0) {
-        upgEl.innerHTML = `<div style="background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:20px;font-size:13px;color:#64748b;">동일한 카드를 2장 이상 보유하면 이곳에서 다음 성급 강화에 도전할 수 있습니다!</div>`;
-      } else {
-        const horseBoost = myBeasts.includes('whitehorse') ? 1.6 : 1.0;
-        upgEl.innerHTML = upgradeableIds.map(cId => {
-          const c = ALL_CARDS.find(x => x.id === cId);
-          const nextTier = TIER_META.find(t => t.star === c.star + 1);
-          const rate = Math.min(100, nextTier.upgradeRate * (st.luckMult || 1) * horseBoost);
-          return `
-            <div style="border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;background:#f8fafc;">
-              <div style="font-size:32px;">${c.icon}</div>
-              <div style="font-size:15px;font-weight:900;margin-top:6px;">${c.name} (${c.star}성)</div>
-              <div style="font-size:12px;color:#64748b;margin:4px 0;">보유: <b>${st.cards[cId]}장</b> (2장 소모 → ${c.star + 1}성 도전)</div>
-              <div style="font-size:12px;font-weight:900;color:#2563eb;margin-bottom:10px;">예상 성공 확률: ${rate.toFixed(2)}%</div>
-              <button type="button" onclick="upgradeCard('${c.id}')" style="width:100%;background:#2563eb;color:#fff;padding:10px;border-radius:10px;font-weight:900;font-size:13px;">⚒️ 강화 도전하기</button>
-            </div>
-          `;
-        }).join('');
-      }
+      const upgradable = ALL_CARDS.filter(c => c.star < 10 && (st.cards[c.id] || 0) >= 2);
+      const horseMult = myBeasts.includes('whitehorse') ? 1.6 : 1.0;
+      upgEl.innerHTML = upgradable.length ? upgradable.map(c => {
+        const nextTier = TIER_META.find(t => t.star === c.star + 1);
+        const rate = Math.min(100, nextTier.upgradeRate * (st.luckMult || 1) * horseMult);
+        return `
+          <div style="border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;background:#f8fafc;">
+            <div style="font-size:30px;">${c.icon}</div>
+            <div style="font-size:15px;font-weight:900;margin-top:4px;">${c.name} (${c.star}성)</div>
+            <div style="font-size:12px;color:#475569;margin:4px 0 10px;">보유: <b>${st.cards[c.id]}장</b> · 성공확률: <b>${rate.toFixed(1)}%</b></div>
+            <button type="button" onclick="upgradeCard('${c.id}')" style="width:100%;background:#0284c7;color:#fff;padding:10px;border-radius:10px;font-weight:900;font-size:13px;">
+              ⚒️ 2장 합성 → ${c.star + 1}성 도전
+            </button>
+          </div>
+        `;
+      }).join('') : '<div style="color:#64748b;font-size:13px;">동일 카드를 2장 이상 보유하면 강화할 수 있습니다.</div>';
 
-      // 카드 거래소
       const offerSel = document.getElementById('tradeOfferCardSelect');
       if (offerSel) {
-        const tradable = Object.keys(st.cards).filter(k => (k === 'c_1_0' ? st.cards[k] >= 2 : st.cards[k] >= 1));
-        offerSel.innerHTML = tradable.length
-          ? tradable.map(k => {
-              const c = ALL_CARDS.find(x => x.id === k);
-              return `<option value="${c.id}">[${c.star}성] ${c.name} (보유 ${st.cards[k]}장)</option>`;
-            }).join('')
-          : `<option value="">거래 가능한 카드가 없습니다</option>`;
+        const tradeableCards = ALL_CARDS.filter(c => {
+          const cnt = st.cards[c.id] || 0;
+          return cnt >= (c.id === 'c_1_0' ? 2 : 1);
+        });
+        offerSel.innerHTML = tradeableCards.length
+          ? tradeableCards.map(c => `<option value="${c.id}">[${c.star}성] ${c.name} (보유 ${st.cards[c.id]}장)</option>`).join('')
+          : '<option value="">거래 가능한 카드가 없습니다</option>';
       }
-      const marketEl = document.getElementById('tradeMarketList');
-      if (marketEl) {
-        marketEl.innerHTML = state.trades.length
+
+      const tradeMarketEl = document.getElementById('tradeMarketList');
+      if (tradeMarketEl) {
+        tradeMarketEl.innerHTML = state.trades.length
           ? state.trades.map(tr => {
               const targetCard = ALL_CARDS.find(c => c.id === tr.cardId) || ALL_CARDS[0];
-              const isMine = tr.sellerNum === st.num;
-              const swapCandidates = ALL_CARDS.filter(c => c.star === tr.star && c.id !== targetCard.id && ((c.id === 'c_1_0' ? (st.cards[c.id] || 0) >= 2 : (st.cards[c.id] || 0) >= 1)));
-              return `
-                <div style="border:1.5px solid #e2e8f0;border-radius:16px;padding:14px;background:#f8fafc;">
-                  <div style="font-size:11px;color:#64748b;font-weight:800;">등록자: ${tr.sellerNum}번 ${tr.sellerName} · ${tr.createdAt}</div>
-                  <div style="display:flex;align-items:center;gap:10px;margin:10px 0;">
-                    <span style="font-size:32px;">${targetCard.icon}</span>
-                    <div>
-                      <div style="font-size:15px;font-weight:900;">${targetCard.name}</div>
-                      <span class="tier-badge" style="background:${targetCard.color};">${tr.star}성 교환 희망</span>
-                    </div>
+              if (tr.sellerNum === st.num) {
+                return `
+                  <div style="border:1.5px solid #c7d2fe;background:#eef2ff;border-radius:16px;padding:14px;">
+                    <div style="font-size:11px;font-weight:900;color:#4338ca;">내 등록 매물 · ${tr.createdAt}</div>
+                    <div style="font-size:16px;font-weight:900;margin-top:6px;">${targetCard.icon} [${tr.star}성] ${targetCard.name}</div>
+                    <div style="font-size:12px;color:#475569;margin:4px 0 10px;">다른 친구가 같은 ${tr.star}성 카드로 교환 신청 대기 중</div>
+                    <button type="button" onclick="cancelCardTrade('${tr.id}')" style="width:100%;background:#64748b;color:#fff;padding:9px;border-radius:10px;font-weight:800;font-size:12px;">등록 취소</button>
                   </div>
-                  ${isMine
-                    ? `<button type="button" onclick="cancelCardTrade('${tr.id}')" style="width:100%;background:#ef4444;color:#fff;padding:9px;border-radius:10px;font-weight:800;font-size:12px;">등록 취소 및 카드 회수</button>`
-                    : swapCandidates.length > 0
-                      ? `<div style="display:flex;flex-direction:column;gap:6px;">
-                           <select id="tradeGiveSelect_${tr.id}" style="font-size:12px;padding:8px;">
-                             ${swapCandidates.map(sc => `<option value="${sc.id}">내 [${sc.star}성] ${sc.name} (보유 ${st.cards[sc.id]}장)</option>`).join('')}
-                           </select>
-                           <button type="button" onclick="executeCardTrade('${tr.id}')" style="background:#0d9488;color:#fff;padding:9px;border-radius:10px;font-weight:900;font-size:12px;">🤝 같은 ${tr.star}성 카드로 교환</button>
-                         </div>`
-                      : `<div style="font-size:12px;color:#94a3b8;font-weight:700;">교환 가능한 내 ${tr.star}성 다른 카드가 없습니다.</div>`
-                  }
+                `;
+              }
+              const mySameStarCards = ALL_CARDS.filter(c => {
+                if (c.star !== tr.star || c.id === targetCard.id) return false;
+                const cnt = st.cards[c.id] || 0;
+                return cnt >= (c.id === 'c_1_0' ? 2 : 1);
+              });
+              return `
+                <div style="border:1.5px solid #e2e8f0;background:#fff;border-radius:16px;padding:14px;">
+                  <div style="font-size:11px;font-weight:900;color:#0d9488;">등록자: ${tr.sellerNum}번 ${tr.sellerName}</div>
+                  <div style="font-size:16px;font-weight:900;margin-top:6px;">${targetCard.icon} [${tr.star}성] ${targetCard.name}</div>
+                  <div style="font-size:12px;color:#64748b;margin:4px 0 8px;">필요 조건: 같은 <b>${tr.star}성</b> 다른 카드</div>
+                  ${mySameStarCards.length ? `
+                    <select id="tradeGiveSelect_${tr.id}" style="width:100%;margin-bottom:8px;font-size:12px;">
+                      ${mySameStarCards.map(mc => `<option value="${mc.id}">내 [${mc.star}성] ${mc.name} (보유 ${st.cards[mc.id]}장)</option>`).join('')}
+                    </select>
+                    <button type="button" onclick="executeCardTrade('${tr.id}')" style="width:100%;background:#0d9488;color:#fff;padding:9px;border-radius:10px;font-weight:900;font-size:12px;">🤝 1:1 교환하기</button>
+                  ` : `<div style="font-size:12px;color:#ef4444;font-weight:800;">교환 가능한 같은 ${tr.star}성 카드가 없습니다.</div>`}
                 </div>
               `;
             }).join('')
-          : `<div style="font-size:13px;color:#64748b;">현재 등록된 카드 거래 매물이 없습니다.</div>`;
+          : '<div style="color:#64748b;font-size:13px;">현재 등록된 거래 매물이 없습니다.</div>';
       }
 
-      // 나리 레이드 (보스 HP + 내 HP)
-      const raidObj = state.raid;
-      const hpPct = Math.max(0, Math.min(100, (raidObj.hp / raidObj.maxHp) * 100));
-      document.getElementById('raidBossHpBar').style.width = `${hpPct}%`;
-      document.getElementById('raidBossHpText').textContent = raidObj.defeated
-        ? '🏆 제우스 토벌 완료! (보상 지급됨)'
-        : `HP ${Number(raidObj.hp).toLocaleString()} / ${Number(raidObj.maxHp).toLocaleString()} (${hpPct.toFixed(1)}%)`;
-
-      const curP Hp = Math.max(0, Number(st.raidPlayerHp) || stats.maxHp);
-      const pHpPct = Math.max(0, Math.min(100, (curPHp / stats.maxHp) * 100));
-      document.getElementById('raidPlayerNameLabel').textContent = `${st.num}번 ${st.name} 레이드 체력`;
-      document.getElementById('raidPlayerHpText').textContent = `HP ${curPHp.toLocaleString()} / ${stats.maxHp.toLocaleString()}`;
-      document.getElementById('raidPlayerHpBar').style.width = `${pHpPct}%`;
-
-      const nextResetMs = (getRaidPeriodIndex() + 1) * TWO_WEEKS_MS + BASE_EPOCH_MS;
-      const remDays = Math.max(0, Math.ceil((nextResetMs - Date.now()) / 86400000));
+      const raid = state.raid || createInitialRaid();
+      const nextPeriodMs = (Number(raid.periodIndex) + 1) * TWO_WEEKS_MS + BASE_EPOCH_MS;
+      const remDays = Math.max(0, Math.ceil((nextPeriodMs - Date.now()) / 86400000));
       document.getElementById('raidResetTimerBadge').textContent = `⏳ 다음 2주 초기화까지 약 ${remDays}일 남음`;
+      document.getElementById('raidBossHpBar').style.width = `${Math.max(0, (raid.hp / raid.maxHp) * 100)}%`;
+      document.getElementById('raidBossHpText').textContent = raid.defeated
+        ? '🏆 제우스 토벌 완료! (참여자 700,000 블랙칩 지급됨)'
+        : `HP ${Number(raid.hp).toLocaleString()} / ${Number(raid.maxHp).toLocaleString()}`;
 
-      const today = getDayIndex();
-      const raidUsedToday = (st.raidDay === today) ? (st.raidCountToday || 0) : 0;
+      const curRaidHp = Math.max(0, Number(st.raidPlayerHp ?? stats.maxHp));
+      document.getElementById('raidPlayerNameLabel').textContent = `${st.num}번 ${st.name} (회피력 ${stats.evasion}%)`;
+      document.getElementById('raidPlayerHpText').textContent = `HP ${curRaidHp.toLocaleString()} / ${stats.maxHp.toLocaleString()}`;
+      document.getElementById('raidPlayerHpBar').style.width = `${Math.min(100, Math.max(0, (curRaidHp / Math.max(1, stats.maxHp)) * 100))}%`;
+
       const raidBtn = document.getElementById('raidAttackBtn');
-      raidBtn.disabled = raidObj.defeated || raidUsedToday >= 10 || curPHp <= 0;
-      document.getElementById('raidMyStatusText').textContent = curPHp <= 0
-        ? '💀 내 체력이 0입니다! [체력 회복] 버튼을 눌러 회복하세요.'
-        : `오늘 레이드 공격 횟수: ${raidUsedToday} / 10회 · 내 공격력: ${stats.attack.toLocaleString()}`;
-
-      const contribEntries = Object.keys(raidObj.contributions || {})
-        .map(numStr => ({ num: Number(numStr), dmg: Number(raidObj.contributions[numStr]) || 0 }))
-        .filter(x => x.dmg > 0)
-        .sort((a, b) => b.dmg - a.dmg);
-      document.getElementById('raidContributorsList').innerHTML = contribEntries.length
-        ? contribEntries.map((c, idx) => {
-            const member = state.students[c.num];
-            return `<div>${idx + 1}위. <b>${c.num}번 ${member ? member.name : ''}</b> — 누적 딜량 <b>${c.dmg.toLocaleString()}</b></div>`;
-          }).join('')
-        : '<div style="color:#94a3b8;">아직 레이드에 참여한 인원이 없습니다. 첫 번째 공격을 날려보세요!</div>';
-
-      // 미니 주식
-      const session = getStockSessionInfo();
-      const sBadge = document.getElementById('stockMarketStatusBadge');
-      if (session.tradeOpen) {
-        sBadge.textContent = '🟢 지금 매수·매도 가능 (10:25~10:45)';
-        sBadge.style.background = '#dcfce7'; sBadge.style.color = '#166534';
-      } else if (session.marketFluctuating) {
-        sBadge.textContent = '📊 시세 변동 시간 (11:00~23:00)';
-        sBadge.style.background = '#dbeafe'; sBadge.style.color = '#1d4ed8';
+      if (st.raidDay !== today) { st.raidDay = today; st.raidCountToday = 0; }
+      if (raid.defeated) {
+        raidBtn.disabled = true; raidBtn.textContent = '🏆 보스 토벌 완료';
+      } else if ((st.raidCountToday || 0) >= 10) {
+        raidBtn.disabled = true; raidBtn.textContent = '⛔ 오늘 공격 횟수 소진 (10/10)';
+      } else if (curRaidHp <= 0) {
+        raidBtn.disabled = true; raidBtn.textContent = '💀 체력 0 (체력 회복 버튼을 누르세요)';
       } else {
-        sBadge.textContent = '🔴 장 마감 / 거래시간 외';
-        sBadge.style.background = '#fee2e2'; sBadge.style.color = '#b91c1c';
+        raidBtn.disabled = false; raidBtn.textContent = `⚔️ 제우스 레이드 공격하기 (${10 - (st.raidCountToday || 0)}회 남음)`;
+      }
+      document.getElementById('raidMyStatusText').textContent = `오늘 공격 횟수: ${st.raidCountToday || 0} / 10회 · 내 예상 공격력: ${stats.attack.toLocaleString()}`;
+
+      const contribs = Object.entries(raid.contributions || {})
+        .map(([n, dmg]) => ({ num: Number(n), name: (state.students[n] && state.students[n].name) || `${n}번`, dmg: Number(dmg) || 0 }))
+        .sort((a, b) => b.dmg - a.dmg);
+      document.getElementById('raidContributorsList').innerHTML = contribs.length
+        ? contribs.map((c, i) => `<div>${i + 1}위. <b>${c.num}번 ${c.name}</b> — 누적 딜량 <b>${c.dmg.toLocaleString()}</b></div>`).join('')
+        : '<div style="color:#94a3b8;">아직 레이드 공격 기록이 없습니다.</div>';
+
+      const sInfo = getStockSessionInfo();
+      const sBadge = document.getElementById('stockMarketStatusBadge');
+      if (sBadge) {
+        if (sInfo.tradeOpen) {
+          sBadge.textContent = '🟢 지금 매수·매도 가능 (10:25~10:45)';
+          sBadge.style.background = '#dcfce7'; sBadge.style.color = '#166534';
+        } else if (sInfo.marketFluctuating) {
+          sBadge.textContent = '📈 시세 변동 시간 (11:00~23:00)';
+          sBadge.style.background = '#dbeafe'; sBadge.style.color = '#1e40af';
+        } else {
+          sBadge.textContent = '🔒 매수·매도 마감 (매일 10:25~10:45 오픈)';
+          sBadge.style.background = '#fee2e2'; sBadge.style.color = '#b91c1c';
+        }
       }
 
       const holdings = st.holdings || {};
-      const hKeys = Object.keys(holdings).filter(k => holdings[k] && holdings[k].qty > 0);
-      let totalEval = 0, totalCost = 0;
-      const hHtml = hKeys.map(k => {
-        const stk = state.stocks[k]; const h = holdings[k];
-        const evalAmt = stk.price * h.qty; const costAmt = h.avgPrice * h.qty;
-        totalEval += evalAmt; totalCost += costAmt;
-        const diff = evalAmt - costAmt;
-        return `<span style="display:inline-block;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:6px 10px;margin:3px;">
-          <b>${stk.name}</b> ${h.qty}주 (평단 ${h.avgPrice.toLocaleString()} / 현재 ${stk.price.toLocaleString()})
-          <span style="color:${diff >= 0 ? '#dc2626' : '#2563eb'};font-weight:900;">${diff >= 0 ? `+${diff.toLocaleString()}` : diff.toLocaleString()}</span>
-        </span>`;
-      }).join('');
-      const netProfit = totalEval - totalCost;
-      document.getElementById('myStockPortfolioBox').innerHTML = `
-        <div style="font-weight:900;margin-bottom:6px;">
-          💼 내 보유 주식 평가액: <b>${totalEval.toLocaleString()} 블랙칩</b>
-          (총 손익: <span style="color:${netProfit >= 0 ? '#dc2626' : '#2563eb'};">${netProfit >= 0 ? `+${netProfit.toLocaleString()}` : netProfit.toLocaleString()}</span>)
-        </div>
-        ${hHtml || '<span style="color:#64748b;">보유 중인 주식이 없습니다. (최소 매수 금액 20,000 블랙칩)</span>'}
-      `;
+      const holdEntries = Object.entries(holdings).filter(([, h]) => h && h.qty > 0);
+      const portBox = document.getElementById('myStockPortfolioBox');
+      if (portBox) {
+        if (holdEntries.length === 0) {
+          portBox.innerHTML = '<b>💼 내 주식 포트폴리오:</b> 보유 중인 주식이 없습니다. (최소 매수 금액: 20,000 블랙칩)';
+        } else {
+          let totalEval = 0, totalCost = 0;
+          const rows = holdEntries.map(([sid, h]) => {
+            const curP = (state.stocks[sid] && state.stocks[sid].price) || h.avgPrice;
+            const evalAmt = curP * h.qty;
+            const costAmt = h.avgPrice * h.qty;
+            totalEval += evalAmt; totalCost += costAmt;
+            const diff = evalAmt - costAmt;
+            return `<span style="display:inline-block;background:#fff;border:1px solid #cbd5e1;padding:4px 10px;border-radius:10px;margin:3px;"><b>${state.stocks[sid].name}</b> ${h.qty}주 (${diff >= 0 ? `+${diff.toLocaleString()}` : diff.toLocaleString()}칩)</span>`;
+          }).join('');
+          const netProfit = totalEval - totalCost;
+          portBox.innerHTML = `<div><b>💼 내 주식 평가액:</b> ${totalEval.toLocaleString()} 블랙칩 (손익: <b style="color:${netProfit >= 0 ? '#16a34a' : '#dc2626'};">${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()}칩</b>)</div><div style="margin-top:6px;">${rows}</div>`;
+        }
+      }
 
       const renderStockCards = (marketCode, targetElId) => {
-        const list = STOCK_CATALOG.filter(x => x.market === marketCode);
-        document.getElementById(targetElId).innerHTML = list.map(item => {
-          const s = state.stocks[item.id];
+        const grid = document.getElementById(targetElId);
+        if (!grid) return;
+        const list = STOCK_CATALOG.filter(item => item.market === marketCode);
+        grid.innerHTML = list.map(item => {
+          const s = state.stocks[item.id] || { price: item.base, prevPrice: item.base };
           const diff = s.price - s.prevPrice;
           const pct = s.prevPrice > 0 ? ((diff / s.prevPrice) * 100).toFixed(1) : '0.0';
-          const color = diff > 0 ? '#dc2626' : diff < 0 ? '#2563eb' : '#475569';
-          const arrow = diff > 0 ? '▲' : diff < 0 ? '▼' : '-';
-          const myQty = (st.holdings && st.holdings[item.id]) ? st.holdings[item.id].qty : 0;
+          const up = diff >= 0;
+          const myH = (st.holdings && st.holdings[item.id]) ? st.holdings[item.id].qty : 0;
           return `
             <div class="stock-card">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <span style="font-size:15px;font-weight:900;">${item.name}</span>
-                  <span style="font-size:11px;font-weight:800;color:#64748b;">보유 ${myQty}주</span>
+                  <span style="font-size:11px;font-weight:900;color:${up ? '#dc2626' : '#2563eb'};">${up ? '▲' : '▼'} ${pct}%</span>
                 </div>
-                <div style="font-size:18px;font-weight:900;margin-top:6px;">${s.price.toLocaleString()} <span style="font-size:12px;">블랙칩</span></div>
-                <div style="font-size:12px;font-weight:800;color:${color};">${arrow} ${Math.abs(diff).toLocaleString()} (${pct}%)</div>
+                <div style="font-size:18px;font-weight:900;color:#0f172a;margin-top:4px;">${Number(s.price).toLocaleString()} 칩</div>
+                <div style="font-size:11px;color:#64748b;margin-top:2px;">내 보유: <b>${myH}주</b></div>
               </div>
               <div style="display:flex;gap:6px;align-items:center;margin-top:6px;">
-                <input id="stockQty_${item.id}" type="number" min="1" value="2" style="width:66px;padding:7px 8px;font-size:12px;" />
-                <button type="button" onclick="buyStock('${item.id}')" style="flex:1;background:#dc2626;color:#fff;padding:8px;border-radius:9px;font-size:12px;font-weight:900;">매수</button>
-                <button type="button" onclick="sellStock('${item.id}')" style="flex:1;background:#2563eb;color:#fff;padding:8px;border-radius:9px;font-size:12px;font-weight:900;">매도</button>
+                <input id="stockQty_${item.id}" type="number" min="1" value="2" style="width:62px;padding:6px 8px;font-size:12px;text-align:center;" />
+                <button type="button" onclick="buyStock('${item.id}')" style="flex:1;background:#dc2626;color:#fff;padding:7px;border-radius:9px;font-size:12px;font-weight:900;">매수</button>
+                <button type="button" onclick="sellStock('${item.id}')" style="flex:1;background:#2563eb;color:#fff;padding:7px;border-radius:9px;font-size:12px;font-weight:900;">매도</button>
               </div>
             </div>
           `;
@@ -3895,140 +3953,150 @@
       renderStockCards('KR', 'krStockGrid');
       renderStockCards('US', 'usStockGrid');
 
-      // 퀘스트 보드
-      const sQuestBox = document.getElementById('studentQuestList');
-      sQuestBox.innerHTML = state.quests.length
-        ? state.quests.map(q => {
-            const isDone = (q.completedStudents || []).includes(st.num);
-            const isPending = (q.pendingStudents || []).includes(st.num);
-            let actionHtml = `<button type="button" onclick="requestQuestCheck('${q.id}')" style="background:#0d9488;color:#fff;padding:9px 16px;border-radius:10px;font-weight:900;font-size:12px;">🙋 검사 요청하기</button>`;
-            if (isDone) actionHtml = `<span style="background:#dcfce7;color:#166534;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;">✅ 보상 수령 완료</span>`;
-            else if (isPending) actionHtml = `<span style="background:#fef3c7;color:#92400e;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;">⏳ 선생님 검사 대기 중</span>`;
-            return `
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;">
-                <div>
-                  <div style="font-size:15px;font-weight:900;">${q.title}</div>
-                  <div style="font-size:12px;color:#0d9488;font-weight:800;margin-top:3px;">보상: +${Number(q.reward).toLocaleString()} 블랙칩</div>
+      const questListEl = document.getElementById('studentQuestList');
+      if (questListEl) {
+        questListEl.innerHTML = state.quests.length
+          ? state.quests.map(q => {
+              const isDone = (q.completedStudents || []).includes(st.num);
+              const isPending = (q.pendingStudents || []).includes(st.num);
+              let btnHtml = `<button type="button" onclick="requestQuestCheck('${q.id}')" style="background:#0d9488;color:#fff;padding:9px 16px;border-radius:10px;font-weight:900;font-size:12px;">🙋 검사 요청</button>`;
+              if (isDone) btnHtml = `<span style="background:#dcfce7;color:#166534;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;">✅ 보상 지급 완료</span>`;
+              else if (isPending) btnHtml = `<span style="background:#fef3c7;color:#92400e;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:900;">⏳ 선생님 검사 대기 중</span>`;
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;background:#f8fafc;">
+                  <div>
+                    <div style="font-size:15px;font-weight:900;">${q.title}</div>
+                    <div style="font-size:12px;color:#4f46e5;font-weight:800;margin-top:3px;">보상: +${Number(q.reward).toLocaleString()} 블랙칩</div>
+                  </div>
+                  ${btnHtml}
                 </div>
-                ${actionHtml}
-              </div>
-            `;
-          }).join('')
-        : `<div style="font-size:13px;color:#64748b;">현재 등록된 퀘스트가 없습니다.</div>`;
-
-      // 비밀 쿠폰 힌트
-      const cpBox = document.getElementById('couponHintList');
-      cpBox.innerHTML = state.coupons.length
-        ? state.coupons.map(cp => {
-            const claimed = (cp.claimedBy || []).includes(st.num);
-            return `
-              <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
-                <div>
-                  <span style="font-size:11px;font-weight:900;color:#7c3aed;">[${cp.author}]</span>
-                  <div style="font-size:14px;font-weight:800;margin-top:2px;">Q. ${cp.question}</div>
-                  <div style="font-size:12px;color:#059669;font-weight:800;margin-top:2px;">보상: +${Number(cp.reward).toLocaleString()} 블랙칩</div>
-                </div>
-                <span style="font-size:12px;font-weight:900;padding:5px 10px;border-radius:999px;background:${claimed ? '#dcfce7' : '#ede9fe'};color:${claimed ? '#166534' : '#5b21b6'};">
-                  ${claimed ? '수령 완료' : '미수령'}
-                </span>
-              </div>
-            `;
-          }).join('')
-        : `<div style="font-size:13px;color:#64748b;">등록된 비밀 쿠폰 문제가 없습니다.</div>`;
-
-      // 자유채팅
-      const tBadge = document.getElementById('chatTimeoutStatusBadge');
-      const chatInp = document.getElementById('chatMessageInput');
-      const chatBtn = document.getElementById('chatSendBtn');
-      if ((st.chatTimeoutUntil || 0) > Date.now()) {
-        const remMin = Math.ceil((st.chatTimeoutUntil - Date.now()) / 60000);
-        tBadge.textContent = `🔇 타임아웃 중 (약 ${remMin}분 남음)`;
-        tBadge.style.background = '#fee2e2'; tBadge.style.color = '#b91c1c';
-        chatInp.disabled = true; chatBtn.disabled = true;
-      } else {
-        tBadge.textContent = '🟢 채팅 가능 상태';
-        tBadge.style.background = '#dcfce7'; tBadge.style.color = '#166534';
-        chatInp.disabled = false; chatBtn.disabled = false;
+              `;
+            }).join('')
+          : '<div style="color:#64748b;font-size:13px;">현재 등록된 퀘스트가 없습니다.</div>';
       }
-      const chatBox = document.getElementById('chatMessagesBox');
-      chatBox.innerHTML = state.chatMessages.map(m => {
-        const mine = m.num === st.num;
-        return `
-          <div class="chat-msg ${mine ? 'mine' : ''}">
-            <div style="font-size:11px;opacity:0.85;font-weight:800;margin-bottom:2px;">
-              ${m.num}번 ${m.name}${m.title ? ` [${m.title}]` : ''} · ${m.time}
+
+      updateGiftPreview();
+
+      const couponHintEl = document.getElementById('couponHintList');
+      if (couponHintEl) {
+        couponHintEl.innerHTML = state.coupons.map(cp => {
+          const claimed = Array.isArray(cp.claimedBy) && cp.claimedBy.includes(st.num);
+          return `
+            <div style="border:1.5px solid ${claimed ? '#cbd5e1' : '#ddd6fe'};background:${claimed ? '#f8fafc' : '#f5f3ff'};border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <div style="font-size:11px;font-weight:900;color:#6d28d9;">[${cp.author}] · 보상 +${Number(cp.reward).toLocaleString()} 블랙칩</div>
+                <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">Q. ${cp.question}</div>
+              </div>
+              <span style="font-size:11px;font-weight:900;padding:5px 10px;border-radius:999px;background:${claimed ? '#e2e8f0' : '#ede9fe'};color:${claimed ? '#64748b' : '#5b21b6'};">
+                ${claimed ? '수령 완료' : '미수령'}
+              </span>
             </div>
-            <div style="font-size:14px;font-weight:700;">${m.text}</div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
 
-      // 출석체크
-      const attendedToday = st.lastAttendDay === today;
-      document.getElementById('attendStatusText').textContent = attendedToday ? '✅ 오늘 출석체크 완료!' : '오늘 출석체크 가능! (+5,000 블랙칩)';
-      document.getElementById('attendClockText').textContent = `현재 시각: ${new Date().toLocaleString('ko-KR')}`;
-      document.getElementById('attendBtn').disabled = attendedToday;
+      const timeoutBadge = document.getElementById('chatTimeoutStatusBadge');
+      const isTimedOut = (st.chatTimeoutUntil || 0) > Date.now();
+      if (timeoutBadge) {
+        if (isTimedOut) {
+          const rem = Math.ceil((st.chatTimeoutUntil - Date.now()) / 60000);
+          timeoutBadge.textContent = `🔇 타임아웃 중 (약 ${rem}분 남음)`;
+          timeoutBadge.style.background = '#fee2e2'; timeoutBadge.style.color = '#991b1b';
+        } else {
+          timeoutBadge.textContent = '🟢 채팅 가능 상태';
+          timeoutBadge.style.background = '#dcfce7'; timeoutBadge.style.color = '#166534';
+        }
+      }
 
-      // MVP 투표
-      const votedToday = st.lastMvpVoteDay === today;
-      document.getElementById('mvpVoteStatusBadge').textContent = votedToday ? '✅ 오늘 투표 완료' : '🗳️ 오늘 투표 가능';
-      const sortedMvp = STUDENT_ROSTER.filter(s => s.num !== 0)
-        .map(s => ({ num: s.num, name: s.name, votes: state.mvpVotes[s.num] || 0, wins: state.students[s.num].mvpWins || 0 }))
-        .sort((a, b) => b.votes - a.votes || b.wins - a.wins);
-      document.getElementById('mvpLeaderboard').innerHTML = '🏅 현재 득표 현황: ' +
-        sortedMvp.slice(0, 5).map((x, i) => `${i + 1}위 ${x.name}(${x.votes}표)`).join(' · ');
+      const chatBox = document.getElementById('chatMessagesBox');
+      if (chatBox) {
+        chatBox.innerHTML = state.chatMessages.map(m => {
+          const mine = Number(m.num) === st.num;
+          return `
+            <div class="chat-msg ${mine ? 'mine' : ''}">
+              <div style="font-size:11px;opacity:0.85;font-weight:800;margin-bottom:3px;">
+                ${m.num}번 ${m.name}${m.title ? ` · [${m.title}]` : ''} · ${m.time}
+              </div>
+              <div style="font-size:14px;font-weight:600;word-break:break-word;">${m.text}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const attBtn = document.getElementById('attendBtn');
+      const attStatus = document.getElementById('attendStatusText');
+      if (st.lastAttendDay === today) {
+        attBtn.disabled = true; attBtn.textContent = '✅ 오늘 출석체크 완료';
+        attStatus.textContent = '오늘 출석체크를 이미 완료했습니다!';
+      } else {
+        attBtn.disabled = false; attBtn.textContent = '✅ 출석체크하고 5,000 블랙칩 받기';
+        attStatus.textContent = '오늘 출석체크 가능! (+5,000 블랙칩)';
+      }
+
+      const mvpVotedToday = st.lastMvpVoteDay === today;
+      document.getElementById('mvpVoteStatusBadge').textContent = mvpVotedToday ? '✅ 오늘 투표 완료' : '🗳️ 오늘 투표 가능 (1회)';
+      const ranked = STUDENT_ROSTER.filter(s => s.num !== 0)
+        .map(s => ({ num: s.num, name: s.name, votes: state.mvpVotes[s.num] || 0 }))
+        .sort((a, b) => b.votes - a.votes);
+      document.getElementById('mvpLeaderboard').innerHTML =
+        `🏅 현재 득표 1위: <span style="color:#b45309;">${ranked[0].num}번 ${ranked[0].name} (${ranked[0].votes}표)</span> · ` +
+        ranked.slice(0, 4).map(r => `${r.name} ${r.votes}표`).join(' / ');
+
       document.getElementById('mvpVoteGrid').innerHTML = STUDENT_ROSTER.filter(s => s.num !== 0).map(s => {
         const isSelf = s.num === st.num;
         const vCnt = state.mvpVotes[s.num] || 0;
         return `
           <div class="mvp-item">
             <div>
-              <div style="font-size:14px;font-weight:900;">${s.num}번 ${s.name}</div>
+              <div style="font-size:12px;font-weight:800;color:#64748b;">${s.num}번</div>
+              <div style="font-size:15px;font-weight:900;">${s.name}</div>
               <div style="font-size:12px;color:#d97706;font-weight:800;margin-top:2px;">현재 ${vCnt}표</div>
             </div>
-            <button type="button" ${isSelf || votedToday ? 'disabled' : ''} onclick="castMvpVote(${s.num})" style="background:#f59e0b;color:#111;padding:8px;border-radius:10px;font-weight:900;font-size:12px;">
-              ${isSelf ? '본인 투표 불가' : '투표하기'}
+            <button type="button" ${isSelf || mvpVotedToday ? 'disabled' : ''} onclick="castMvpVote(${s.num})" style="background:${isSelf ? '#cbd5e1' : '#ea580c'};color:#fff;padding:8px;border-radius:10px;font-size:12px;font-weight:900;">
+              ${isSelf ? '본인 투표불가' : (mvpVotedToday ? '투표완료' : '투표하기')}
             </button>
           </div>
         `;
       }).join('');
 
-      // 퀴즈
-      document.getElementById('quizListContainer').innerHTML = state.quizzes.length
-        ? state.quizzes.map(q => {
-            const solved = (q.solvedBy || []).includes(st.num);
-            return `
-              <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;">
-                <div style="font-size:11px;font-weight:900;color:#4f46e5;">출제자: ${q.author || '선생님'}</div>
-                <div style="font-size:15px;font-weight:900;margin:4px 0 10px;">Q. ${q.question}</div>
-                ${solved
-                  ? `<div style="color:#16a34a;font-weight:900;font-size:13px;">✅ 정답 완료! (+5,000 블랙칩 획득)</div>`
-                  : `<div style="display:flex;gap:8px;max-width:420px;">
-                       <input id="quizAns_${q.id}" type="text" placeholder="정답을 입력하세요" onkeydown="if(event.key==='Enter') submitQuizAnswer('${q.id}')" style="flex:1;" />
-                       <button type="button" onclick="submitQuizAnswer('${q.id}')" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:10px;font-weight:900;">정답 제출</button>
-                     </div>`
-                }
-              </div>
-            `;
-          }).join('')
-        : `<div style="font-size:13px;color:#64748b;">아직 출제된 퀴즈가 없습니다.</div>`;
+      document.getElementById('quizListContainer').innerHTML = state.quizzes.length ? state.quizzes.map(q => {
+        const solved = (q.solvedBy || []).includes(st.num);
+        return `
+          <div style="border:1.5px solid #e2e8f0;border-radius:16px;padding:16px;background:#f8fafc;">
+            <div style="font-size:11px;font-weight:900;color:#4f46e5;margin-bottom:4px;">출제: ${q.author || '관리자'} · 보상 +5,000 블랙칩</div>
+            <div style="font-size:15px;font-weight:900;margin-bottom:10px;">Q. ${q.question}</div>
+            ${solved
+              ? `<div style="color:#16a34a;font-weight:900;font-size:13px;">✅ 정답을 맞혀 +5,000 블랙칩을 획득했습니다! (정답: ${q.answer})</div>`
+              : `<div style="display:flex;gap:8px;max-width:420px;">
+                   <input id="quizAns_${q.id}" type="text" placeholder="정답 입력" onkeydown="if(event.key==='Enter') submitQuizAnswer('${q.id}')" style="flex:1;" />
+                   <button type="button" onclick="submitQuizAnswer('${q.id}')" style="background:#4f46e5;color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;">정답 제출</button>
+                 </div>`
+            }
+          </div>
+        `;
+      }).join('') : '<div style="color:#64748b;font-size:13px;">현재 등록된 퀴즈가 없습니다.</div>';
 
-      // 내 마음의 소리
       const myVoices = state.mindVoices.filter(v => v.fromNum === st.num);
       document.getElementById('myVoiceSentList').innerHTML = myVoices.length
         ? `<div style="font-weight:900;margin-bottom:6px;">내가 보낸 마음의 소리 (${myVoices.length}건)</div>` +
-          myVoices.map(v => `<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:6px;">[${v.time}] ${v.message}</div>`).join('')
+          myVoices.map(v => `<div style="background:#f8fafc;padding:10px;border-radius:10px;margin-bottom:6px;border:1px solid #e2e8f0;">[${v.time}] ${v.message}</div>`).join('')
         : '';
+
+      renderRankings();
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const attClock = document.getElementById('attendClockText');
+      if (attClock) attClock.textContent = `현재 시각: ${now.toLocaleString('ko-KR')}`;
+      tickStockPricesIfNeeded(false);
     }
 
     initGomoku();
     initChess();
     renderAll();
     initFirebaseSync();
-    setInterval(() => {
-      tickStockPricesIfNeeded(false);
-      renderAll();
-    }, 30000);
+    setInterval(updateClocks, 1000);
   </script>
 </body>
 </html>
